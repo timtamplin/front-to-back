@@ -8,6 +8,9 @@ cover into `data/covers/`, then serves both itself.
 - **Lookup:** iTunes Search API first (best covers, 1000px). MusicBrainz + Cover Art Archive are
   used when iTunes has no result matching every word of the search (e.g. Frank Ocean's *Blonde*).
   Results are re-ranked by word match.
+- **Spotify (optional):** add `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` to `.env` and restart. Spotify is then
+  asked alongside MusicBrainz whenever iTunes has no full match. Duplicates across catalogues are merged,
+  keeping the first (better-art) copy. Uses the client-credentials flow, so it never sees your Spotify account.
 - **Model:** `albums` (one row per record) and `listens` (one row per time you heard it, with date and
   notes). The rating belongs to the album. Deleting a listen is a soft delete, so Undo works.
 - **Auth:** a single password (`FTB_PASSWORD` in `.env`) and a signed session cookie that lasts 180 days.

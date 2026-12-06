@@ -149,6 +149,74 @@ def search_musicbrainz(q):
     return out
 
 
+# ---------- Spotify (optional: needs SPOTIFY_CLIENT_ID / SPOTIFY_CLIENT_SECRET in .env) ----------
+SPOTIFY_ID = os.environ.get("SPOTIFY_CLIENT_ID", "")
+SPOTIFY_SECRET = os.environ.get("SPOTIFY_CLIENT_SECRET", "")
+_sp_token = {"value": None, "expires": 0}
+
+
+def spotify_get(path, params=None):
+    if time.time() > _sp_token["expires"] - 60:
+        r = HTTP.post("https://accounts.spotify.com/api/token", data={"grant_type": "client_credentials"},
+                      auth=(SPOTIFY_ID, SPOTIFY_SECRET), timeout=8)
+        r.raise_for_status()
+        j = r.json()
+        _sp_token.update(value=j["access_token"], expires=time.time() + j.get("expires_in", 3600))
+    url = path if path.startswith("https://") else "https://api.spotify.com/v1" + path
+    r = HTTP.get(url, params=params, headers={"Authorization": "Bearer " + _sp_token["value"]}, timeout=8)
+    r.raise_for_status()
+    return r.json()
+
+
+def _sp_image(images, want):
+    """The smallest image at least `want` px wide, else the largest."""
+    images = sorted(images or [], key=lambda i: i.get("width") or 0)
+    for i in images:
+        if (i.get("width") or 0) >= want:
+            return i["url"]
+    return images[-1]["url"] if images else ""
+
+
+def search_spotify(q):
+    items = spotify_get("/search", {"q": q, "type": "album", "limit": 12}).get("albums", {}).get("items", [])
+    out = [{"source": "spotify", "source_id": x["id"], "title": x.get("name", ""),
+            "artist": ", ".join(a.get("name", "") for a in x.get("artists", [])),
+            "year": (x.get("release_date") or "")[:4], "genre": "", "track_count": x.get("total_tracks"),
+            "thumb": _sp_image(x.get("images"), 250), "_type": x.get("album_type")} for x in items if x]
+    albums = [x for x in out if x.pop("_type") != "single"]
+    return albums or out
+
+
+def search_all(q):
+    """iTunes first (best art). If it has no result matching every word, ask Spotify and MusicBrainz too."""
+    words = set(_tokens(q))
+
+    def score(x):
+        hay = set(_tokens(x["title"] + " " + x["artist"]))
+        return sum(w in hay for w in words) / max(len(words), 1)
+
+    sources = [search_itunes] + ([search_spotify] if SPOTIFY_ID and SPOTIFY_SECRET else []) + [search_musicbrainz]
+    results, errors = [], []
+    for i, fn in enumerate(sources):
+        try:
+            found = fn(q)
+        except (requests.RequestException, ValueError, KeyError) as e:
+            errors.append(f"{fn.__name__}: {e}")
+            continue
+        results += found
+        if i == 0 and any(score(x) == 1 for x in found):
+            break
+    # drop the same album found in two catalogues; keep the first (better-art) copy
+    seen, unique = set(), []
+    for x in results:
+        k = (" ".join(_tokens(x["title"])), " ".join(_tokens(x["artist"])))
+        if k not in seen:
+            seen.add(k)
+            unique.append(x)
+    unique.sort(key=lambda x: -score(x))  # stable: catalogue order within a tie
+    return unique[:14], errors
+
+
 def details(source, sid):
     """Full metadata for a chosen match: tracklist, runtime, big cover URL."""
     if source == "itunes":
@@ -166,6 +234,25 @@ def details(source, sid):
                 "year": (a.get("releaseDate") or "")[:4], "genre": a.get("primaryGenreName", ""),
                 "tracks": tracks, "runtime_ms": sum(t["ms"] for t in tracks),
                 "art": _big_art(a.get("artworkUrl100"))}
+    if source == "spotify":
+        a = spotify_get(f"/albums/{sid}")
+        items, page = list(a.get("tracks", {}).get("items", [])), a.get("tracks", {}).get("next")
+        while page:
+            j = spotify_get(page)
+            items += j.get("items", [])
+            page = j.get("next")
+        tracks = [{"n": t.get("track_number"), "disc": t.get("disc_number", 1), "name": t.get("name", ""),
+                   "ms": t.get("duration_ms") or 0} for t in items]
+        genre = (a.get("genres") or [""])[0]
+        if not genre and a.get("artists"):
+            try:
+                genre = (spotify_get(f"/artists/{a['artists'][0]['id']}").get("genres") or [""])[0]
+            except requests.RequestException:
+                pass
+        return {"title": a.get("name", ""), "artist": ", ".join(x.get("name", "") for x in a.get("artists", [])),
+                "year": (a.get("release_date") or "")[:4], "genre": genre.title(),
+                "tracks": tracks, "runtime_ms": sum(t["ms"] for t in tracks),
+                "art": _sp_image(a.get("images"), 640)}
     if source == "musicbrainz":
         r = HTTP.get(f"https://musicbrainz.org/ws/2/release-group/{sid}",
                      params={"inc": "releases+artist-credits", "fmt": "json"}, timeout=10)
@@ -233,26 +320,10 @@ def api_search():
     q = request.args.get("q", "").strip()
     if len(q) < 2:
         return jsonify(results=[])
-    words = set(_tokens(q))
-
-    def score(x):
-        hay = set(_tokens(x["title"] + " " + x["artist"]))
-        return sum(w in hay for w in words) / max(len(words), 1)
-
-    results, errors = [], []
-    for fn in (search_itunes, search_musicbrainz):
-        try:
-            found = fn(q)
-        except (requests.RequestException, ValueError) as e:
-            errors.append(str(e))
-            continue
-        results += found
-        # iTunes has the better art; only ask MusicBrainz when iTunes has no full match
-        if any(score(x) == 1 for x in found):
-            break
-    # stable sort: best word match first, original (popularity) order within a tie
-    results.sort(key=lambda x: -score(x))
-    return jsonify(results=results[:12], error=None if results or not errors else "lookup failed")
+    results, errors = search_all(q)
+    for e in errors:
+        app.logger.warning("lookup: %s", e)
+    return jsonify(results=results, error=None if results or not errors else "lookup failed")
 
 
 def _tokens(s):
@@ -298,14 +369,14 @@ def api_log():
     if aid:
         if not d.execute("SELECT 1 FROM albums WHERE id=?", (aid,)).fetchone():
             abort(404)
-    elif b.get("source") in ("itunes", "musicbrainz") and b.get("source_id"):
+    elif b.get("source") in ("itunes", "spotify", "musicbrainz") and b.get("source_id"):
         row = d.execute("SELECT id FROM albums WHERE source=? AND source_id=?", (b["source"], str(b["source_id"]))).fetchone()
         if row:
             aid = row["id"]
         else:
             try:
                 info = details(b["source"], str(b["source_id"]))
-            except (requests.RequestException, ValueError):
+            except (requests.RequestException, ValueError, KeyError):
                 info = None
             if not info:
                 return jsonify(error="Couldn't fetch that album's details. Try again."), 502

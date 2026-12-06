@@ -161,7 +161,8 @@ dialog.closing::backdrop{opacity:0}
 .sfield svg{left:14px;width:17px;height:17px}
 .hint{color:var(--dim);font-size:.875rem;margin:0;min-height:1.3em}
 .results{display:grid;gap:2px;margin:0 -8px}
-.res{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;padding:6px 8px;border:0;border-radius:10px;background:none;text-align:left;cursor:pointer;width:100%;transition:background-color .15s}
+.res .src{font-size:.75rem;color:var(--dim);white-space:nowrap}
+.res{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:6px 8px;border:0;border-radius:10px;background:none;text-align:left;cursor:pointer;width:100%;transition:background-color .15s}
 .res:hover,.res:focus-visible{background:var(--fill)}
 .res:active{transform:scale(.99)}
 .res .cv{width:52px;height:52px;border-radius:5px;overflow:hidden;background:var(--fill)}
@@ -328,6 +329,7 @@ function art(a,big,url){
   return `<div class="gen" style="background:linear-gradient(155deg,hsl(${h} 42% 46%),hsl(${(h+40)%360} 48% 22%))">${esc(a.title)}<small>${esc(a.artist)}</small></div>`;
 }
 const under=a=>safe(a.thumb)&&a.thumb!==a.cover?`<img src="${esc(a.thumb)}" alt="">`:'';
+const SRC={itunes:'Apple Music',spotify:'Spotify',musicbrainz:'MusicBrainz'};
 const stars=n=>[1,2,3,4,5].map(i=>`<button type="button" data-r="${i}" class="${i<=n?'on':''}" aria-label="${i} star${i>1?'s':''}" aria-pressed="${i<=n}"><svg><use href="#i-star"/></svg></button>`).join('');
 const lastListen=()=>albums.flatMap(a=>a.listens.map(l=>({...l,a}))).sort((x,y)=>y.date.localeCompare(x.date)||y.id-x.id)[0];
 
@@ -450,7 +452,7 @@ function backHTML(a){
     </div></div>
     <div class="brow"><div class="stars" id="brate" role="group" aria-label="Rating">${stars(a.rating)}</div>
       <div style="display:flex;gap:6px"><button class="btn pri" type="button" data-again>Log a listen</button></div></div>
-    <section class="bsec"><h4>Tracklist</h4>${a.tracks.length?`<ol class="tracks">${rows}</ol>${a.year?`<p class="tfoot">Released ${esc(a.year)}</p>`:''}`:'<p class="tfoot" style="margin:0">No tracklist for this album.</p>'}</section>
+    <section class="bsec"><h4>Tracklist</h4>${a.tracks.length?`<ol class="tracks">${rows}</ol>${a.year||SRC[a.source]?`<p class="tfoot">${[a.year?'Released '+esc(a.year):'',SRC[a.source]?'Details from '+SRC[a.source]:''].filter(Boolean).join(' · ')}</p>`:''}`:'<p class="tfoot" style="margin:0">No tracklist for this album.</p>'}</section>
     <section class="bsec"><h4>Your listens</h4>${a.listens.map(l=>`<button class="lrow" type="button" data-listen="${l.id}"><b>${esc(fmt(l.date))}</b>${l.notes?`<span>${esc(l.notes)}</span>`:'<span class="no">No notes</span>'}<i>Edit</i></button>`).join('')}</section>
     <div class="bacts"><button class="btn" type="button" data-cover>${a.cover?'Replace cover':'Add cover'}</button></div>
   </div>`;
@@ -574,7 +576,7 @@ async function doSearch(){
     const j=await api('/api/search?q='+encodeURIComponent(q));if(seq!==searchSeq)return;
     results=j.results||[];resultsQ=q;
     $('#findNote').textContent=j.error?'The music catalogues didn’t answer. You can enter it by hand.':results.length?'':'No matches. Try adding the artist.';
-    $('#results').innerHTML=results.map((r,i)=>`<button class="res" type="button" data-i="${i}"><div class="cv">${art(r,false,r.thumb)}</div><div><b>${esc(r.title)}</b><span>${esc(r.artist)}${r.year?' · '+esc(r.year):''}${r.track_count?' · '+esc(r.track_count)+' songs':''}</span></div></button>`).join('');
+    $('#results').innerHTML=results.map((r,i)=>`<button class="res" type="button" data-i="${i}"><div class="cv">${art(r,false,r.thumb)}</div><div><b>${esc(r.title)}</b><span>${esc(r.artist)}${r.year?' · '+esc(r.year):''}${r.track_count?' · '+esc(r.track_count)+' songs':''}</span></div><small class="src">${SRC[r.source]||''}</small></button>`).join('');
   }catch(e){if(seq===searchSeq)$('#findNote').textContent=e.message}
 }
 $('#find').addEventListener('input',()=>{clearTimeout(searchT);searchT=setTimeout(doSearch,280)});
