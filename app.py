@@ -479,6 +479,25 @@ for _p in COVERS.iterdir():
     if not _p.name.startswith("t-") and not (COVERS / f"t-{_p.stem}.jpg").exists():
         make_thumb(_p.name)
 
+
+def purge_removed(older_than=86400):
+    """Forget albums whose listens were all removed more than a day ago (past any Undo), covers included."""
+    cutoff = time.time() - older_than
+    with sqlite3.connect(DB_PATH) as c:
+        rows = c.execute("""SELECT id, cover FROM albums a WHERE NOT EXISTS
+                            (SELECT 1 FROM listens l WHERE l.album_id=a.id AND (l.deleted IS NULL OR l.deleted > ?))""",
+                         (cutoff,)).fetchall()
+        for aid, cov in rows:
+            c.execute("DELETE FROM listens WHERE album_id=?", (aid,))
+            c.execute("DELETE FROM albums WHERE id=?", (aid,))
+            for f in ([cov, f"t-{Path(cov).stem}.jpg"] if cov else []):
+                (COVERS / f).unlink(missing_ok=True)
+        c.execute("DELETE FROM listens WHERE deleted IS NOT NULL AND deleted < ?", (cutoff,))
+    return len(rows)
+
+
+purge_removed()
+
 with sqlite3.connect(DB_PATH) as c:
     for _id, _cov in c.execute("SELECT id, cover FROM albums WHERE cover IS NOT NULL AND color IS NULL").fetchall():
         c.execute("UPDATE albums SET color=? WHERE id=?", (cover_color(thumb_of(_cov)), _id))
