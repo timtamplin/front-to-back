@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#120e15">
 <title>Front to Back</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20width%3D%2224%22%20height%3D%2224%22%20rx%3D%225.5%22%20fill%3D%22%2317121b%22/%3E%3Cg%20transform%3D%22translate%281.6%201.6%29%20scale%28.867%29%22%3E%3Cpath%20d%3D%22M8.50%202.42L9.97%202.07L11.47%201.93L12.96%202.03L14.41%202.34L15.79%202.85L17.07%203.57L18.22%204.45L19.23%205.50L20.06%206.67L20.70%207.95L21.15%209.30L21.39%2010.69L21.42%2012.09L21.24%2013.48L20.87%2014.81L20.30%2016.06L19.56%2017.21L18.66%2018.23L17.63%2019.10L16.48%2019.80L15.26%2020.33L13.98%2020.66L12.67%2020.79L11.36%2020.74L10.09%2020.49L8.88%2020.06L7.75%2019.45L6.73%2018.70L5.84%2017.80L5.10%2016.79L4.52%2015.69L4.11%2014.53L3.89%2013.32L3.84%2012.11L3.97%2010.91L4.28%209.75L4.75%208.65L5.38%207.65L6.14%206.76L7.02%206.00L7.99%205.38L9.04%204.91L10.14%204.61L11.26%204.48L12.37%204.51L13.47%204.71L14.51%205.06L15.48%205.56L16.36%206.19L17.13%206.94L17.77%207.79L18.28%208.72L18.63%209.71L18.84%2010.72L18.90%2011.75L18.80%2012.77L18.55%2013.75L18.16%2014.68L17.65%2015.53L17.02%2016.29L16.29%2016.94L15.48%2017.47L14.61%2017.87L13.70%2018.13L12.76%2018.25L11.83%2018.24L10.92%2018.09L10.05%2017.80L9.24%2017.40L8.51%2016.88L7.87%2016.27L7.33%2015.57L6.90%2014.81L6.60%2014.01L6.42%2013.17L6.37%2012.33L6.44%2011.50L6.64%2010.70L6.94%209.94L7.36%209.25L7.86%208.63L8.45%208.10L9.10%207.66L9.80%207.33L10.53%207.12L11.27%207.01L12.02%207.02L12.75%207.14L13.44%207.36L14.09%207.68L14.67%208.08L15.18%208.57L15.61%209.11L15.94%209.71L16.18%2010.34L16.32%2010.99L16.37%2011.64L16.31%2012.29L16.16%2012.91L15.92%2013.50L15.61%2014.03L15.22%2014.50L14.77%2014.91L14.28%2015.24L13.75%2015.49L13.19%2015.65L12.63%2015.73L12.07%2015.72L11.53%2015.63L11.01%2015.46%22%20fill%3D%22none%22%20stroke%3D%22%23f5f5f7%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%221.4%22%20fill%3D%22%23f5f5f7%22/%3E%3Ccircle%20cx%3D%228.50%22%20cy%3D%222.42%22%20r%3D%222.1%22%20fill%3D%22%23ff5a36%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap" rel="stylesheet">
@@ -47,7 +48,15 @@ img{display:block;max-width:100%}
 /* bar: clear glass over the stage; it only frosts once content scrolls beneath it */
 .bar{position:sticky;top:0;z-index:20;height:56px;margin-bottom:-56px;display:flex;align-items:center;gap:10px;padding:0 max(4vw,16px);padding-top:env(safe-area-inset-top);box-sizing:content-box;background:transparent;transition:background-color .35s ease,box-shadow .35s ease,-webkit-backdrop-filter .35s,backdrop-filter .35s}
 .bar.scrolled{background:hsl(var(--hue) calc(var(--sat) * .6) 10%/.55);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);box-shadow:0 .5px 0 var(--hair)}
-.bar h1{font-size:.9375rem;font-weight:600;letter-spacing:-.015em;margin:0 auto 0 0;white-space:nowrap;color:rgb(245 245 247/.82)}
+.brand{display:flex;align-items:center;gap:9px;margin:0 auto 0 0;font-size:1rem;font-weight:680;letter-spacing:-.028em;white-space:nowrap;color:var(--ink)}
+.brand i{font-style:normal;font-weight:400;color:var(--dim);letter-spacing:-.01em}
+.mark{width:24px;height:24px;flex:none;overflow:visible}
+/* on load the groove is played once, outer edge to centre */
+.mark .groove{stroke-dasharray:1;stroke-dashoffset:0;animation:play 1.6s cubic-bezier(.45,.05,.25,1) .2s backwards}
+.mark .needle{animation:needle .5s ease .1s backwards}
+@keyframes play{from{stroke-dashoffset:1;opacity:.3}}
+@keyframes needle{from{opacity:0;transform:scale(.3)}}
+.mark .needle{transform-box:fill-box;transform-origin:center}
 .glassbtn{width:36px;height:36px;min-height:0;padding:0;border-radius:50%;background:rgb(255 255 255/.08);box-shadow:inset 0 0 0 .5px rgb(255 255 255/.14);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 .glassbtn:hover{background:rgb(255 255 255/.14)}
 .glassbtn svg{width:16px;height:16px}
@@ -264,7 +273,7 @@ dialog.closing::backdrop{opacity:0}
 </svg>
 
 <header class="bar" id="bar">
-  <h1>Front to Back</h1>
+  <h1 class="brand"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path class="groove" d="M8.50 2.42L9.97 2.07L11.47 1.93L12.96 2.03L14.41 2.34L15.79 2.85L17.07 3.57L18.22 4.45L19.23 5.50L20.06 6.67L20.70 7.95L21.15 9.30L21.39 10.69L21.42 12.09L21.24 13.48L20.87 14.81L20.30 16.06L19.56 17.21L18.66 18.23L17.63 19.10L16.48 19.80L15.26 20.33L13.98 20.66L12.67 20.79L11.36 20.74L10.09 20.49L8.88 20.06L7.75 19.45L6.73 18.70L5.84 17.80L5.10 16.79L4.52 15.69L4.11 14.53L3.89 13.32L3.84 12.11L3.97 10.91L4.28 9.75L4.75 8.65L5.38 7.65L6.14 6.76L7.02 6.00L7.99 5.38L9.04 4.91L10.14 4.61L11.26 4.48L12.37 4.51L13.47 4.71L14.51 5.06L15.48 5.56L16.36 6.19L17.13 6.94L17.77 7.79L18.28 8.72L18.63 9.71L18.84 10.72L18.90 11.75L18.80 12.77L18.55 13.75L18.16 14.68L17.65 15.53L17.02 16.29L16.29 16.94L15.48 17.47L14.61 17.87L13.70 18.13L12.76 18.25L11.83 18.24L10.92 18.09L10.05 17.80L9.24 17.40L8.51 16.88L7.87 16.27L7.33 15.57L6.90 14.81L6.60 14.01L6.42 13.17L6.37 12.33L6.44 11.50L6.64 10.70L6.94 9.94L7.36 9.25L7.86 8.63L8.45 8.10L9.10 7.66L9.80 7.33L10.53 7.12L11.27 7.01L12.02 7.02L12.75 7.14L13.44 7.36L14.09 7.68L14.67 8.08L15.18 8.57L15.61 9.11L15.94 9.71L16.18 10.34L16.32 10.99L16.37 11.64L16.31 12.29L16.16 12.91L15.92 13.50L15.61 14.03L15.22 14.50L14.77 14.91L14.28 15.24L13.75 15.49L13.19 15.65L12.63 15.73L12.07 15.72L11.53 15.63L11.01 15.46" pathLength="1" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="1.25" fill="currentColor"/><circle class="needle" cx="8.50" cy="2.42" r="1.75" fill="#ff5a36"/></svg><span>Front <i>to</i> Back</span></h1>
   <button class="np" id="np" type="button" hidden aria-haspopup="dialog" aria-expanded="false"><span class="a" id="npArt"></span><span class="t"><b id="npName"></b><span id="npArtist"></span></span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></button>
   <button class="btn glassbtn" id="addBtn" type="button" title="Log an album (N)" aria-label="Log an album"><svg><use href="#i-plus"/></svg></button>
 </header>
