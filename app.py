@@ -168,6 +168,120 @@ def spotify_get(path, params=None):
     return r.json()
 
 
+# ---------- Spotify, as the user: now playing (one-time Connect, refresh token kept in data/) ----------
+SPOTIFY_REDIRECT = os.environ.get("SPOTIFY_REDIRECT_URI", "https://music.brkovic.duckdns.org/callback")
+SP_USER_FILE = DATA / "spotify-user.json"
+_sp_user = {"token": None, "expires": 0}
+_now_cache = {"at": 0, "body": None}
+
+
+def _sp_refresh_token():
+    try:
+        return json.loads(SP_USER_FILE.read_text()).get("refresh_token")
+    except (OSError, ValueError):
+        return None
+
+
+def _sp_save_refresh(tok):
+    SP_USER_FILE.write_text(json.dumps({"refresh_token": tok}))
+    SP_USER_FILE.chmod(0o600)
+
+
+def spotify_user_get(path):
+    if time.time() > _sp_user["expires"] - 60:
+        rt = _sp_refresh_token()
+        if not rt:
+            return None
+        r = HTTP.post("https://accounts.spotify.com/api/token", auth=(SPOTIFY_ID, SPOTIFY_SECRET), timeout=8,
+                      data={"grant_type": "refresh_token", "refresh_token": rt})
+        r.raise_for_status()
+        j = r.json()
+        _sp_user.update(token=j["access_token"], expires=time.time() + j.get("expires_in", 3600))
+        if j.get("refresh_token"):
+            _sp_save_refresh(j["refresh_token"])
+    return HTTP.get("https://api.spotify.com/v1" + path, headers={"Authorization": "Bearer " + _sp_user["token"]},
+                    timeout=8)
+
+
+@app.get("/spotify/connect")
+def spotify_connect():
+    if not session.get("ok"):
+        return redirect("/login")
+    if not (SPOTIFY_ID and SPOTIFY_SECRET):
+        return "Spotify credentials aren't set in .env.", 400
+    session["sp_state"] = secrets.token_urlsafe(16)
+    q = requests.compat.urlencode({"client_id": SPOTIFY_ID, "response_type": "code", "redirect_uri": SPOTIFY_REDIRECT,
+                                   "scope": "user-read-currently-playing user-read-playback-state",
+                                   "state": session["sp_state"]})
+    return redirect("https://accounts.spotify.com/authorize?" + q)
+
+
+@app.get("/callback")
+def spotify_callback():
+    if not session.get("ok"):
+        return redirect("/login")
+    if not request.args.get("state") or request.args.get("state") != session.pop("sp_state", None):
+        return "That Spotify sign-in didn't match. Try connecting again.", 400
+    if request.args.get("error"):
+        return redirect("/#spotify-declined")
+    r = HTTP.post("https://accounts.spotify.com/api/token", auth=(SPOTIFY_ID, SPOTIFY_SECRET), timeout=8,
+                  data={"grant_type": "authorization_code", "code": request.args.get("code", ""),
+                        "redirect_uri": SPOTIFY_REDIRECT})
+    if not r.ok:
+        return f"Spotify refused the sign-in ({r.status_code}). Check the redirect URI in the Spotify dashboard.", 502
+    j = r.json()
+    _sp_save_refresh(j["refresh_token"])
+    _sp_user.update(token=j["access_token"], expires=time.time() + j.get("expires_in", 3600))
+    return redirect("/")
+
+
+@app.post("/spotify/disconnect")
+def spotify_disconnect():
+    if not session.get("ok"):
+        abort(401)
+    SP_USER_FILE.unlink(missing_ok=True)
+    _sp_user.update(token=None, expires=0)
+    _now_cache.update(at=0, body=None)
+    return jsonify(ok=True)
+
+
+@app.get("/api/now-playing")
+def now_playing():
+    if not session.get("ok"):
+        return jsonify(error="login required"), 401
+    if not (SPOTIFY_ID and SPOTIFY_SECRET):
+        return jsonify(available=False)
+    if not _sp_refresh_token():
+        return jsonify(available=True, connected=False)
+    if time.time() - _now_cache["at"] < 4 and _now_cache["body"] is not None:
+        return jsonify(_now_cache["body"])
+    body = {"available": True, "connected": True, "item": None}
+    try:
+        r = spotify_user_get("/me/player/currently-playing")
+        if r is not None and r.status_code == 200 and r.content:
+            j = r.json()
+            t = j.get("item") or {}
+            if j.get("currently_playing_type") == "track" and t:
+                al = t.get("album", {})
+                body["item"] = {
+                    "playing": bool(j.get("is_playing")), "progress_ms": j.get("progress_ms") or 0,
+                    "duration_ms": t.get("duration_ms") or 0, "name": t.get("name", ""),
+                    "artist": ", ".join(a.get("name", "") for a in t.get("artists", [])),
+                    "album": al.get("name", ""), "album_id": al.get("id", ""),
+                    "album_artist": ", ".join(a.get("name", "") for a in al.get("artists", [])),
+                    "year": (al.get("release_date") or "")[:4], "track_count": al.get("total_tracks"),
+                    "thumb": _sp_image(al.get("images"), 250), "small": _sp_image(al.get("images"), 64),
+                    "url": (t.get("external_urls") or {}).get("spotify", ""),
+                }
+        elif r is not None and r.status_code == 401:
+            _sp_user.update(expires=0)
+    except (requests.RequestException, ValueError) as e:
+        app.logger.warning("now playing: %s", e)
+        body["error"] = True
+    _now_cache.update(at=time.time(), body=body)
+    return jsonify(body)
+
+
 def _sp_image(images, want):
     """The smallest image at least `want` px wide, else the largest."""
     images = sorted(images or [], key=lambda i: i.get("width") or 0)
@@ -178,7 +292,7 @@ def _sp_image(images, want):
 
 
 def search_spotify(q):
-    items = spotify_get("/search", {"q": q, "type": "album", "limit": 12}).get("albums", {}).get("items", [])
+    items = spotify_get("/search", {"q": q, "type": "album", "limit": 10}).get("albums", {}).get("items", [])
     out = [{"source": "spotify", "source_id": x["id"], "title": x.get("name", ""),
             "artist": ", ".join(a.get("name", "") for a in x.get("artists", [])),
             "year": (x.get("release_date") or "")[:4], "genre": "", "track_count": x.get("total_tracks"),
