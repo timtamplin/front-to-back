@@ -18,6 +18,7 @@ from pathlib import Path
 import requests
 from PIL import Image
 from markupsafe import escape
+from dig import Dig, key_of
 from flask import (Flask, abort, g, jsonify, redirect, request, send_from_directory,
                    session)
 
@@ -430,6 +431,12 @@ def details(source, sid):
                 "year": (a.get("releaseDate") or "")[:4], "genre": a.get("primaryGenreName", ""),
                 "tracks": tracks, "runtime_ms": sum(t["ms"] for t in tracks),
                 "art": _big_art(a.get("artworkUrl100"))}
+    if source == "deezer":
+        a = DIG.album(int(sid))
+        if not a:
+            return None
+        a["genre"] = itunes_genre(a["title"], a["artist"]) or a["genre"]  # keep one genre vocabulary
+        return a
     if source == "spotify":
         a = spotify_get(f"/albums/{sid}")
         items, page = list(a.get("tracks", {}).get("items", [])), a.get("tracks", {}).get("next")
@@ -625,7 +632,7 @@ def api_log():
     if aid:
         if not d.execute("SELECT 1 FROM albums WHERE id=?", (aid,)).fetchone():
             abort(404)
-    elif b.get("source") in ("itunes", "spotify", "musicbrainz") and b.get("source_id"):
+    elif b.get("source") in ("itunes", "spotify", "musicbrainz", "deezer") and b.get("source_id"):
         row = d.execute("SELECT id FROM albums WHERE source=? AND source_id=?", (b["source"], str(b["source_id"]))).fetchone()
         if row:
             aid = row["id"]
@@ -707,6 +714,72 @@ def api_upload_cover(aid):
     db().execute("UPDATE albums SET cover=?, color=? WHERE id=?", (name, cover_color(name), aid))
     db().commit()
     return jsonify(cover=f"/covers/{name}")
+
+
+# ---------- digging: suggestions that lead away from the usual ----------
+DIG = Dig(DB_PATH)
+
+
+def _dig_library():
+    d = db()
+    rows = d.execute("""SELECT a.*, MAX(l.date) AS last FROM albums a JOIN listens l ON l.album_id=a.id
+                        WHERE l.deleted IS NULL GROUP BY a.id""").fetchall()
+    recent = sorted((r["last"] for r in rows), reverse=True)[:8]
+    return [{"title": r["title"], "artist": r["artist"], "year": r["year"] or "", "genre": r["genre"] or "",
+             "rating": r["rating"] or 0, "recent": r["last"] in recent} for r in rows]
+
+
+def _dig_fresh(cards, lib):
+    have = {key_of(a["title"], a["artist"]) for a in lib}
+    return [c for c in cards if c["key"] not in have]
+
+
+@app.get("/api/dig")
+@login_required
+def api_dig():
+    lib = _dig_library()
+    if not lib:
+        return jsonify(cards=[], at=0)
+    cards, at = DIG.load()
+    if cards is None or len(_dig_fresh(cards, lib)) < 3:
+        cards, at = DIG.build(lib), time.time()
+        DIG.save(cards)
+    return jsonify(cards=_dig_fresh(cards, lib), at=at)
+
+
+@app.post("/api/dig/again")
+@login_required
+def api_dig_again():
+    lib = _dig_library()
+    try:
+        cards = DIG.build(lib, seed=time.time())
+    except Exception as e:  # keep the old crate rather than an empty one
+        app.logger.warning("dig: %s", e)
+        return jsonify(error="Couldn't dig right now. Try again in a minute."), 502
+    DIG.save(cards)
+    return jsonify(cards=_dig_fresh(cards, lib), at=time.time())
+
+
+@app.post("/api/dig/dismiss")
+@login_required
+def api_dig_dismiss():
+    k = str((request.get_json(force=True) or {}).get("key", ""))[:300]
+    if k:
+        DIG.dismiss(k)
+    return jsonify(ok=True)
+
+
+@app.get("/api/dig/album/<int:dz_id>")
+@login_required
+def api_dig_album(dz_id):
+    try:
+        a = DIG.album(dz_id)
+    except Exception:
+        a = None
+    if not a:
+        return jsonify(error="Couldn't load that album."), 502
+    return jsonify(title=a["title"], artist=a["artist"], year=a["year"], genre=a["genre"], tracks=a["tracks"],
+                   runtime_ms=a["runtime_ms"], cover=a["art"], thumb=a["thumb"])
 
 
 @app.get("/covers/<path:name>")

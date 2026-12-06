@@ -37,6 +37,7 @@ img{display:block;max-width:100%}
 /* controls */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 18px;border-radius:999px;border:0;background:var(--fill);font-weight:590;font-size:.9375rem;cursor:pointer;white-space:nowrap;transition:transform .12s ease,background-color .2s,opacity .2s}
 .btn:hover{background:rgb(255 255 255/.12)}
+a.btn{color:inherit;text-decoration:none}
 .btn:active{transform:scale(.96)}
 .btn.pri{background:var(--ink);color:#111}
 .btn.pri:hover{background:#fff}
@@ -192,6 +193,40 @@ select.sort option{background:#222}
 .divider:first-child{margin-left:0}
 .divider small{font-weight:500;opacity:.55;margin-block-start:auto;font-size:.6875rem}
 @media(max-width:760px){.lrh,.lr{grid-template-columns:44px minmax(0,1fr) 7em}.lrh span:nth-child(n+3):not(:last-child),.lr .g,.lr .y,.lr .n{display:none}.shelf{--h:212px;padding-inline:10px}}
+
+
+/* the digging crate: a darker bin between the stage and the library */
+.crate{position:relative;padding:28px 0 34px;background:linear-gradient(180deg,rgb(0 0 0/.28),rgb(0 0 0/.12));box-shadow:inset 0 12px 18px -12px rgb(0 0 0/.7),inset 0 -1px 0 var(--hair)}
+.chead{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px);display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.chead h3{font-size:1.5rem;letter-spacing:-.025em;font-weight:700;margin:0}
+.chead p{margin:2px 0 0;color:var(--dim);font-size:.9375rem}
+.chead .ctl{display:flex;gap:8px;align-items:center}
+.chead .arrow{width:34px;height:34px;min-height:0;padding:0;border-radius:50%}
+.chead .arrow svg{width:14px;height:14px}
+.crow{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(156px,17vw,196px);gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:max(4vw,16px,calc((100vw - 1180px) / 2 + 4vw));padding:20px max(4vw,16px,calc((100vw - 1180px) / 2 + 4vw)) 6px;scrollbar-width:none}
+.crow::-webkit-scrollbar{display:none}
+.dcard{scroll-snap-align:start;display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer;color:inherit}
+.dcard .cv{position:relative;aspect-ratio:1;border-radius:6px;overflow:hidden;background:var(--fill);box-shadow:0 1px 3px rgb(0 0 0/.3),0 12px 26px -12px rgb(0 0 0/.7);transition:transform .25s cubic-bezier(.3,.7,.4,1),box-shadow .25s,opacity .3s}
+.dcard .cv img{width:100%;height:100%;object-fit:cover}
+@media(hover:hover){.dcard:hover .cv{transform:translateY(-3px) rotate(-.6deg)}}
+.dcard:active .cv{transform:scale(.97)}
+.dcard.on .cv{opacity:.35}
+.lane{display:inline-flex;align-items:center;gap:6px;margin-top:11px;font-size:.6875rem;font-weight:650;color:var(--dim);letter-spacing:.01em}
+.lane::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--lc)}
+.l-near{--lc:#ffb340}.l-far{--lc:#bf8cff}.l-past{--lc:#d4a373}.l-away{--lc:#40c8e0}
+.dcard b,.dcard .ar{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.875rem}
+.dcard b{font-weight:600;margin-top:3px}
+.dcard .ar{color:var(--dim)}
+.dcard small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px;font-size:.75rem;line-height:1.35;color:rgb(245 245 247/.6)}
+.skel .cv{background:linear-gradient(100deg,rgb(255 255 255/.04) 30%,rgb(255 255 255/.09) 50%,rgb(255 255 255/.04) 70%) 0 0/300% 100%;animation:shimmer 1.6s linear infinite}
+.skel i{display:block;height:10px;border-radius:5px;background:rgb(255 255 255/.06);margin-top:12px;width:70%}
+.skel i+i{width:45%;margin-top:8px}
+@keyframes shimmer{to{background-position:-150% 0}}
+.cnote{max-width:1180px;margin:10px auto 0;padding:0 max(4vw,16px);color:var(--dim);font-size:.875rem}
+.heard.sug::before{background:var(--accent)}
+.why{font-size:1rem!important;color:rgb(245 245 247/.72)!important}
+.liner .acts .nope{color:var(--dim)}
+@media(max-width:560px){.crow{grid-auto-columns:42vw;gap:14px}.chead{flex-wrap:nowrap;align-items:center}.chead .arrow{display:none}.chead h3{font-size:1.375rem}.chead p{font-size:.8125rem}#digAgain{min-height:36px;padding:0 14px;font-size:.875rem}}
 
 /* library */
 .lib{max-width:1180px;margin:0 auto;padding:12px max(4vw,16px) 80px}
@@ -386,6 +421,14 @@ dialog.closing::backdrop{opacity:0}
   <div class="sin" id="sin"></div>
 </section>
 
+<section class="crate owner-only" id="crate" hidden aria-label="Suggestions">
+  <div class="chead"><div><h3>Dig</h3><p>Four routes out of your usual listening</p></div>
+    <div class="ctl"><button class="btn arrow" type="button" data-crow="-1" aria-label="Previous"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M15 4l-8 8 8 8"/></svg></button><button class="btn arrow" type="button" data-crow="1" aria-label="Next"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M9 4l8 8-8 8"/></svg></button>
+      <button class="btn" type="button" id="digAgain"><svg><use href="#i-turn"/></svg>Dig again</button></div></div>
+  <div class="crow" id="crow"></div>
+  <p class="cnote" id="cnote" hidden></p>
+</section>
+
 <main class="lib">
   <div class="lhead"><div><h3 id="libTitle">Library</h3><span class="count" id="count"></span></div>
     <div class="ltools">
@@ -496,7 +539,8 @@ function anim(el,kf,{response=.4,damping=1,delay=0}={}){
 /* ---------- state ---------- */
 let albums=[],spot=+store.get('ftb-spot')||null,turned=null,flight=null,undoFn=null,toastT=null;
 let resultsQ='',mode='new',pick=null,editListen=null,fRating=0,searchSeq=0,searchT=null,results=[];
-const byId=id=>albums.find(a=>a.id===id);
+let preview=null;   // a suggestion standing on the stage, not (yet) in the library
+const byId=id=>albums.find(a=>a.id===id)||(preview&&preview.id===id?preview:null);
 
 async function api(path,opts={}){
   const r=await fetch(path,{headers:opts.body&&!(opts.body instanceof FormData)?{'Content-Type':'application/json'}:{},...opts});
@@ -514,7 +558,7 @@ function art(a,big,url){
   return `<div class="gen" style="background:linear-gradient(155deg,hsl(${h} 42% 46%),hsl(${(h+40)%360} 48% 22%))">${esc(a.title)}<small>${esc(a.artist)}</small></div>`;
 }
 const under=a=>safe(a.thumb)&&a.thumb!==a.cover?`<img src="${esc(a.thumb)}" alt="">`:'';
-const SRC={itunes:'Apple Music',spotify:'Spotify',musicbrainz:'MusicBrainz'};
+const SRC={itunes:'Apple Music',spotify:'Spotify',musicbrainz:'MusicBrainz',deezer:'Deezer'};
 const stars=n=>[1,2,3,4,5].map(i=>`<button type="button" data-r="${i}" class="${i<=n?'on':''}" aria-label="${i} star${i>1?'s':''}" aria-pressed="${i<=n}"><svg><use href="#i-star"/></svg></button>`).join('');
 const lastListen=()=>albums.flatMap(a=>a.listens.map(l=>({...l,a}))).sort((x,y)=>y.date.localeCompare(x.date)||y.id-x.id)[0];
 
@@ -525,7 +569,7 @@ function tintOf(a){
     const fb={h:hash(a.title+a.artist)%360,s:60};
     if(tintCache[a.id])return res(tintCache[a.id]);
     const u=safe(a.thumb||a.cover);if(!u)return res(fb);
-    const im=new Image();im.onerror=()=>res(fb);
+    const im=new Image();if(/^https:/.test(u))im.crossOrigin='anonymous';im.onerror=()=>res(fb);
     im.onload=()=>{try{
       const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,32,32);
       const d=x.getImageData(0,0,32,32).data,bins=new Array(36).fill(0);
@@ -547,26 +591,27 @@ let staged=null;
 function renderStage(fresh){
   const a=byId(spot),sin=$('#sin');
   if(!a){staged=null;sin.innerHTML=`<div class="empty"><h2 style="font-size:2.4rem;letter-spacing:-.03em;margin:0">The room is quiet.</h2>${me.owner?'<p>Log the first album you played from the first track to the last.</p><button class="btn pri" type="button" data-add>Log an album</button>':'<p>Nothing on the shelf yet.</p>'}</div>`;return}
-  const l=a.listens[0],n=a.listens.length;
+  const l=a.listens[0]||{date:'',notes:''},n=a.listens.length;
   sin.innerHTML=`<div class="pedestal">
       <div class="lit"><i class="haze"></i><i class="wash" id="wash"></i><i class="floor"></i><i class="contact"></i>
         <button class="scover" id="scover" type="button" aria-label="Turn over ${esc(a.title)}">${under(a)}${art(a,true)}</button></div>
       <p class="turn"><svg><use href="#i-turn"/></svg>${matchMedia('(hover: none)').matches?'Tap to turn it over · swipe for the next':'Click the sleeve to turn it over'}</p>
     </div>
     <div class="liner" id="liner">
-      <p class="heard">Heard through ${esc(fmt(l.date,true))}${n>1?` · ${n} times`:''}</p>
+      ${a.preview?`<p class="heard sug">Suggested · ${esc(a.lane_label)}</p>`:`<p class="heard">Heard through ${esc(fmt(l.date,true))}${n>1?` · ${n} times`:''}</p>`}
       <h2>${esc(a.title)}</h2>
       <p class="sartist">${esc(a.artist)}</p>
       <p class="smeta">${[a.genre,a.year,a.tracks.length?`${a.tracks.length} songs, ${dur(a.runtime_ms)}`:''].filter(Boolean).map(esc).join(' · ')}</p>
-      ${l.notes?`<p class="quote">${esc(l.notes)}</p>`:''}
-      <div class="acts"><button class="btn pri" type="button" data-turn>Turn it over</button><button class="btn" type="button" data-again>Log another listen</button></div>
+      ${a.preview?`<p class="quote why">${esc(a.reason)}</p>`:l.notes?`<p class="quote">${esc(l.notes)}</p>`:''}
+      ${a.preview?`<div class="acts"><button class="btn pri" type="button" data-turn>Turn it over</button><button class="btn" type="button" data-diglog>I’ve heard it</button><a class="btn" href="${esc(spotifySearch(a))}" target="_blank" rel="noopener">Listen on Spotify</a><button class="btn plain nope" type="button" data-dignot>Not for me</button></div>`
+        :`<div class="acts"><button class="btn pri" type="button" data-turn>Turn it over</button><button class="btn" type="button" data-again>Log another listen</button></div>`}
     </div>`;
   if(fresh&&staged!==a.id){anim($('#liner'),[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{response:.55});
     // the light comes up as the record is set down
     anim($('#wash'),[{opacity:0},{opacity:1}],{response:1.1,delay:180});anim($('.floor'),[{opacity:0},{opacity:1}],{response:1.1,delay:260})}
   staged=a.id;applyTint(a);
 }
-function markTiles(){document.querySelectorAll('#list [data-spot]').forEach(t=>t.classList.toggle('on',+t.dataset.spot===spot))}
+function markTiles(){document.querySelectorAll('#list [data-spot]').forEach(t=>t.classList.toggle('on',+t.dataset.spot===spot));document.querySelectorAll('#crow [data-dig]').forEach(t=>t.classList.toggle('on','dz'+t.dataset.dz===spot))}
 
 /* ---------- library ---------- */
 function filtered(){
@@ -646,7 +691,7 @@ function renderList(animate){
 $('#jump').addEventListener('click',e=>{const b=e.target.closest('[data-jump]');if(!b)return;const g=document.getElementById(b.dataset.jump);
   if(view==='shelf'){const y=g.getBoundingClientRect().top+scrollY-130;window.scrollTo({top:y,behavior:reduced.matches?'auto':'smooth'});g.animate([{transform:'translateY(-10px)'},{transform:'none'}],{duration:500,easing:'cubic-bezier(.3,.7,.35,1.3)',delay:350})}
   else g.scrollIntoView({behavior:reduced.matches?'auto':'smooth',block:'start'})});
-function visibleTileFor(id){return [...document.querySelectorAll(`#list [data-spot="${id}"] .cv, #list .spine[data-spot="${id}"]`)].find(el=>{const r=el.getBoundingClientRect();return r.width&&r.bottom>0&&r.top<innerHeight})}
+function visibleTileFor(id){return [...document.querySelectorAll(`#list [data-spot="${id}"] .cv, #list .spine[data-spot="${id}"], #crow [data-dz="${String(id).slice(2)}"] .cv`)].find(el=>{const r=el.getBoundingClientRect();return r.width&&r.bottom>0&&r.top<innerHeight})}
 
 /* ---------- spotlight: the cover travels from the shelf to the stage ---------- */
 function spotlight(id){
@@ -654,7 +699,7 @@ function spotlight(id){
   const a=byId(id);if(!a)return;
   const from=visibleTileFor(id),fr=from?.getBoundingClientRect();
   const fromRect=fr&&from.classList.contains('spine')?{left:fr.left,top:fr.top+fr.height/2-fr.width/2,width:fr.width}:fr;
-  spot=id;store.set('ftb-spot',id);markTiles();
+  spot=id;if(typeof id==='number')store.set('ftb-spot',id);markTiles();
   const old=$('#scover');
   if(old&&!reduced.matches){anim(old,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-10px) scale(.96)'}],{response:.25})}
   const go=()=>{
@@ -688,11 +733,13 @@ function backHTML(a){
       <h3>${esc(a.title)}</h3><p class="bartist">${esc(a.artist)}</p>
       <p class="bmeta">${[a.genre,a.year,a.tracks.length?`${a.tracks.length} songs, ${mins(a.runtime_ms)} min`:''].filter(Boolean).map(esc).join(' · ')}</p>
     </div></div>
-    <div class="brow"><div class="stars" id="brate" role="group" aria-label="Rating"${!me.owner&&!a.rating?' hidden':''}>${stars(a.rating)}</div>
-      <div style="display:flex;gap:6px"><button class="btn pri" type="button" data-again>Log a listen</button></div></div>
-    <section class="bsec"><h4>Tracklist</h4>${a.tracks.length?`<ol class="tracks">${rows}</ol>${a.year||SRC[a.source]?`<p class="tfoot">${[a.year?'Released '+esc(a.year):'',SRC[a.source]?'Details from '+SRC[a.source]:''].filter(Boolean).join(' · ')}</p>`:''}`:'<p class="tfoot" style="margin:0">No tracklist for this album.</p>'}</section>
-    <section class="bsec"><h4>${me.owner?'Your listens':'Listens'}</h4>${a.listens.map(l=>me.owner?`<button class="lrow" type="button" data-listen="${l.id}"><b>${esc(fmt(l.date))}</b>${l.notes?`<span>${esc(l.notes)}</span>`:'<span class="no">No notes</span>'}<i>Edit</i></button>`:`<div class="lrow"><b>${esc(fmt(l.date))}</b>${l.notes?`<span>${esc(l.notes)}</span>`:''}</div>`).join('')}</section>
-    <div class="bacts"><button class="btn" type="button" data-cover>${a.cover?'Replace cover':'Add cover'}</button></div>
+    ${a.preview?`<div class="brow"><span class="lane l-${esc(a.lane)}" style="margin:0">${esc(a.lane_label)}</span><div style="display:flex;gap:6px"><button class="btn pri" type="button" data-diglog>I’ve heard it</button></div></div>`
+    :`<div class="brow"><div class="stars" id="brate" role="group" aria-label="Rating"${!me.owner&&!a.rating?' hidden':''}>${stars(a.rating)}</div>
+      <div style="display:flex;gap:6px"><button class="btn pri" type="button" data-again>Log a listen</button></div></div>`}
+    <section class="bsec"><h4>Tracklist</h4>${a.tracks.length?`<ol class="tracks">${rows}</ol>${a.year||SRC[a.source]?`<p class="tfoot">${[a.year?'Released '+esc(a.year):'',SRC[a.source]?'Details from '+SRC[a.source]:''].filter(Boolean).join(' · ')}</p>`:''}`:`<p class="tfoot" style="margin:0">${a.preview&&a.loading?'Fetching the tracklist…':'No tracklist for this album.'}</p>`}</section>
+    ${a.preview?`<section class="bsec"><h4>Why this one</h4><p style="margin:0;font-size:.9375rem;color:rgb(245 245 247/.85)">${esc(a.reason)}</p><div class="bacts"><a class="btn" href="${esc(spotifySearch(a))}" target="_blank" rel="noopener">Listen on Spotify</a><button class="btn plain" type="button" data-dignot style="color:var(--dim)">Not for me</button></div></section>`:''}
+    ${a.preview?'':`<section class="bsec"><h4>${me.owner?'Your listens':'Listens'}</h4>${a.listens.map(l=>me.owner?`<button class="lrow" type="button" data-listen="${l.id}"><b>${esc(fmt(l.date))}</b>${l.notes?`<span>${esc(l.notes)}</span>`:'<span class="no">No notes</span>'}<i>Edit</i></button>`:`<div class="lrow"><b>${esc(fmt(l.date))}</b>${l.notes?`<span>${esc(l.notes)}</span>`:''}</div>`).join('')}</section>
+    <div class="bacts"><button class="btn" type="button" data-cover>${a.cover?'Replace cover':'Add cover'}</button></div>`}
   </div>`;
 }
 let sleeveAnims=[];
@@ -744,7 +791,7 @@ let pushed=false;
 function openSleeve(id){pushed=true;location.hash='album-'+id}
 function closeSleeve(){if(pushed){pushed=false;history.back()}else{history.replaceState(null,'',location.pathname);onHash()}}
 function onHash(){
-  const m=location.hash.match(/^#album-(\d+)$/),id=m?+m[1]:null;
+  const m=location.hash.match(/^#album-(dz\d+|\d+)$/),id=m?(/^dz/.test(m[1])?m[1]:+m[1]):null;
   if(id!=null&&id!==turned&&byId(id)){if(spot!==id){spot=id;store.set('ftb-spot',id);renderStage(false);markTiles()}turnOver(id,true)}
   else if(id==null){pushed=false;if(turned!=null)setDown()}
 }
@@ -845,6 +892,7 @@ $('#form').addEventListener('submit',async e=>{
       id=(await api('/api/listens',{method:'POST',body:JSON.stringify(body)})).album_id;
     }
     closeSheet();await load();
+    if(pick?.source==='deezer'&&id!=null){digLogged(pick,id);return}
     if(id!=null&&turned==null)spotlight(id);
   }catch(err){$('#ferr').textContent=err.message}
   finally{btn.disabled=false;btn.textContent=m==='edit'?'Save':'Log it'}
@@ -1023,6 +1071,73 @@ function swipeEnd(e){
 addEventListener('pointerup',swipeEnd);
 addEventListener('pointercancel',swipeEnd);
 
+
+/* ---------- dig: suggestions in a crate; one at a time on the stage ---------- */
+let crate=[],digging=false;
+const spotifySearch=a=>'https://open.spotify.com/search/'+encodeURIComponent(`${a.title} ${a.artist}`);
+function dcard(c){
+  return `<button class="dcard${spot==='dz'+c.dz_id?' on':''}" type="button" data-dig="${esc(c.key)}" data-dz="${esc(c.dz_id)}"><div class="cv"><img class="art" src="${esc(safe(c.thumb))}" alt="" loading="lazy"></div>
+    <span class="lane l-${esc(c.lane)}">${esc(c.lane_label)}</span><b>${esc(c.title)}</b><span class="ar">${esc(c.artist)}${c.year?' · '+esc(c.year):''}</span><small>${esc(c.reason)}</small></button>`;
+}
+function paintCrate(animate){
+  const row=$('#crow');
+  if(digging){row.innerHTML=Array.from({length:6},()=>'<div class="dcard skel"><div class="cv"></div><i></i><i></i></div>').join('');$('#cnote').hidden=true;return}
+  row.innerHTML=crate.map(dcard).join('');
+  $('#cnote').hidden=crate.length>0;$('#cnote').textContent='The crate’s empty. Dig again for a fresh one.';
+  if(animate&&!reduced.matches)[...row.children].forEach((el,i)=>anim(el,[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{response:.5,delay:i*45}));
+}
+async function loadCrate(again){
+  if(!me.owner||!albums.length){$('#crate').hidden=true;return}
+  $('#crate').hidden=false;digging=true;paintCrate();
+  $('#digAgain').disabled=true;
+  try{const j=await api(again?'/api/dig/again':'/api/dig',again?{method:'POST'}:{});crate=j.cards||[]}
+  catch(e){toast(e.message)}
+  finally{digging=false;$('#digAgain').disabled=false;paintCrate(true);$('#crow').scrollTo({left:0})}
+}
+$('#digAgain').addEventListener('click',()=>loadCrate(true));
+document.querySelectorAll('[data-crow]').forEach(b=>b.addEventListener('click',()=>{const r=$('#crow');r.scrollBy({left:+b.dataset.crow*r.clientWidth*.8,behavior:reduced.matches?'auto':'smooth'})}));
+function stageSuggestion(c){
+  preview={id:'dz'+c.dz_id,preview:true,dz_id:c.dz_id,key:c.key,lane:c.lane,lane_label:c.lane_label,reason:c.reason,
+    title:c.title,artist:c.artist,year:c.year,genre:'',tracks:[],runtime_ms:0,cover:c.cover,thumb:c.thumb,rating:0,listens:[],source:'deezer',loading:true};
+  const p=preview;spotlight(p.id);
+  api('/api/dig/album/'+c.dz_id).then(d=>{
+    if(preview!==p)return;
+    Object.assign(p,{genre:d.genre||'',tracks:d.tracks||[],runtime_ms:d.runtime_ms||0,year:d.year||p.year,loading:false});
+    if(spot===p.id)renderStage(false);
+    if(turned===p.id)$('#back').innerHTML=backHTML(p);
+  }).catch(()=>{p.loading=false;if(turned===p.id)$('#back').innerHTML=backHTML(p)});
+}
+function dropFromCrate(key){
+  const el=[...document.querySelectorAll('#crow [data-dig]')].find(e=>e.dataset.dig===key);
+  crate=crate.filter(c=>c.key!==key);
+  if(!el)return paintCrate();
+  const w=el.offsetWidth;
+  const a=anim(el,[{opacity:1,transform:'none'},{opacity:0,transform:'scale(.9)'}],{response:.3});
+  a.finished.then(()=>{el.style.overflow='hidden';const b=el.animate([{width:w+'px',marginRight:'0px'},{width:'0px',marginRight:'-20px'}],{duration:280,easing:'cubic-bezier(.3,.7,.4,1)',fill:'forwards'});b.finished.then(()=>paintCrate())}).catch(()=>{});
+}
+function leaveStage(){   // a dismissed suggestion steps down; the last album you heard comes back
+  preview=null;spot=+store.get('ftb-spot')||lastListen()?.a.id||null;markTiles();renderStage(true);
+}
+async function digNot(){
+  const p=preview;if(!p)return;
+  api('/api/dig/dismiss',{method:'POST',body:JSON.stringify({key:p.key})}).catch(()=>{});
+  dropFromCrate(p.key);
+  if(turned===p.id){closeSleeve();setTimeout(leaveStage,700)}else leaveStage();
+}
+function digLogged(pk,id){
+  const key=preview?.key;
+  if(key){api('/api/dig/dismiss',{method:'POST',body:JSON.stringify({key})}).catch(()=>{});dropFromCrate(key)}
+  preview=null;
+  const land=()=>{spot=id;store.set('ftb-spot',id);markTiles();renderStage(true);toast('Added to your library')};
+  if(turned!=null){closeSleeve();setTimeout(land,700)}else land();
+}
+document.addEventListener('click',e=>{
+  const t=e.target;
+  const c=t.closest('[data-dig]');if(c){const card=crate.find(x=>x.key===c.dataset.dig);if(card){if(spot==='dz'+card.dz_id)window.scrollTo({top:0,behavior:reduced.matches?'auto':'smooth'});else stageSuggestion(card)}return}
+  if(t.closest('[data-diglog]')&&preview){const p=preview;openSheet('new',{pick:{source:'deezer',source_id:String(p.dz_id),title:p.title,artist:p.artist,year:p.year,track_count:p.tracks.length||null,thumb:p.thumb}});return}
+  if(t.closest('[data-dignot]')){digNot();return}
+});
+
 /* ---------- bar frosts once content scrolls under it ---------- */
 const bar=$('#bar');const onScroll=()=>bar.classList.toggle('scrolled',scrollY>6);addEventListener('scroll',onScroll,{passive:true});onScroll();
 
@@ -1066,6 +1181,7 @@ $('#shCopy').addEventListener('click',async()=>{
   applyMe();
   if(me.owner||me.now)pollNP();
   await load();
+  loadCrate(false);
   const m=location.hash.match(/^#album-(\d+)$/);if(m&&byId(+m[1])){spot=+m[1];renderStage(false);markTiles();turnOver(spot,false)}
 })();
 }

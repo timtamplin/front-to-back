@@ -16,6 +16,20 @@ cover into `data/covers/`, then serves both itself.
 - **Auth:** a single password (`FTB_PASSWORD` in `.env`) and a signed session cookie that lasts 180 days.
   Cookies are `Secure` by default; set `FTB_SECURE_COOKIE=0` in `.env` to sign in over plain http on the LAN.
 
+## Dig (suggestions)
+
+`dig.py` builds a crate of suggestions from Deezer's public API (no key), along four routes that lead
+*away* from the library: **one step over** (related artist of a highly-rated one), **two steps out**
+(a related artist's related artist), **before your time** (older than where the library leans) and
+**off the map** (an editors' pick in a genre never logged). Each card carries its reason. The crate is
+stored (`dig_batch`) and served instantly; *Dig again* builds a new one (~10s, Deezer responses cached a
+week). Dismissed and already-logged albums never come back. Owner only; visitors don't see it.
+
+## Sharing
+
+The root URL is a read-only public view while sharing is on (default). Settings live in the `settings`
+table and in the footer's Sharing panel: public, show notes, show now playing, display name.
+
 ## Run
 
 ```
