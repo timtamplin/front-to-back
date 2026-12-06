@@ -83,6 +83,16 @@ with sqlite3.connect(DB_PATH) as c:
     c.executescript(SCHEMA)
     if "color" not in [r[1] for r in c.execute("PRAGMA table_info(albums)")]:
         c.execute("ALTER TABLE albums ADD COLUMN color TEXT")  # a cover's main colour, for shelf spines
+    lcols = [r[1] for r in c.execute("PRAGMA table_info(listens)")]
+    if "outcome" not in lcols:   # 'finished' (front to back) or 'bailed' (tried, couldn't get through it)
+        c.execute("ALTER TABLE listens ADD COLUMN outcome TEXT NOT NULL DEFAULT 'finished'")
+    if "stopped_at" not in lcols:  # roughly which track a bailed listen ended on
+        c.execute("ALTER TABLE listens ADD COLUMN stopped_at INTEGER")
+    # ratings: five stars became three tiers (1 Good, 2 Loved, 3 Essential). Convert old values once.
+    if not c.execute("SELECT 1 FROM settings WHERE k='rating_scale'").fetchone():
+        c.execute("""UPDATE albums SET rating = CASE WHEN rating >= 5 THEN 3 WHEN rating = 4 THEN 2
+                     WHEN rating >= 1 THEN 1 ELSE 0 END""")
+        c.execute("INSERT INTO settings(k, v) VALUES('rating_scale', 'tiers')")
 
 
 # ---------- auth ----------
@@ -99,7 +109,7 @@ def login_required(f):
 
 # ---------- sharing: a read-only public view of the library ----------
 PUBLIC_URL = os.environ.get("FTB_PUBLIC_URL", "https://music.brkovic.duckdns.org").rstrip("/")
-SETTING_DEFAULTS = {"public": "1", "notes": "1", "now": "0", "name": ""}
+SETTING_DEFAULTS = {"public": "1", "notes": "1", "now": "0", "bailed": "0", "name": ""}
 
 
 def settings():
@@ -132,7 +142,7 @@ def view_required(f):
 def api_me():
     st = settings()
     return jsonify(owner=is_owner(), public=st["public"] == "1", notes=st["notes"] == "1" or is_owner(),
-                   now=st["now"] == "1", name=st["name"], url=PUBLIC_URL)
+                   now=st["now"] == "1", bailed=st["bailed"] == "1", name=st["name"], url=PUBLIC_URL)
 
 
 @app.post("/api/settings")
@@ -140,7 +150,7 @@ def api_me():
 def api_settings():
     b = request.get_json(force=True) or {}
     d = db()
-    for k in ("public", "notes", "now"):
+    for k in ("public", "notes", "now", "bailed"):
         if k in b:
             d.execute("INSERT OR REPLACE INTO settings(k, v) VALUES(?, ?)", (k, "1" if b[k] else "0"))
     if "name" in b:
@@ -603,15 +613,42 @@ def album_json(row, listens):
 @view_required
 def api_albums():
     d = db()
-    ls = {}
+    st, owner = settings(), is_owner()
+    done, tries = {}, {}
     for l in d.execute("SELECT * FROM listens WHERE deleted IS NULL ORDER BY date DESC, created DESC"):
-        ls.setdefault(l["album_id"], []).append({"id": l["id"], "date": l["date"], "notes": l["notes"] or ""})
-    if not is_owner() and settings()["notes"] != "1":
-        for lst in ls.values():
-            for l in lst:
-                l["notes"] = ""
+        item = {"id": l["id"], "date": l["date"], "notes": l["notes"] or "", "outcome": l["outcome"],
+                "stopped_at": l["stopped_at"]}
+        if not owner and st["notes"] != "1":
+            item["notes"] = ""
+        (tries if l["outcome"] == "bailed" else done).setdefault(l["album_id"], []).append(item)
     rows = d.execute("SELECT * FROM albums").fetchall()
-    return jsonify(albums=[album_json(r, ls[r["id"]]) for r in rows if r["id"] in ls])
+    out, bailed = [], []
+    for r in rows:
+        if r["id"] in done:
+            a = album_json(r, done[r["id"]])
+            a["tries"] = tries.get(r["id"], []) if (owner or st["bailed"] == "1") else []
+            out.append(a)
+        elif r["id"] in tries and (owner or st["bailed"] == "1"):
+            a = album_json(r, [])
+            a["tries"] = tries[r["id"]]
+            bailed.append(a)
+    return jsonify(albums=out, bailed=bailed)
+
+
+def _tier(v):
+    """0 unrated, 1 Good, 2 Loved, 3 Essential."""
+    try:
+        return max(0, min(3, int(v or 0)))
+    except (TypeError, ValueError):
+        return 0
+
+
+def _track(v):
+    try:
+        n = int(v)
+        return n if 0 < n < 1000 else None
+    except (TypeError, ValueError):
+        return None
 
 
 def _valid_date(s):
@@ -659,10 +696,12 @@ def api_log():
             return jsonify(error="Album and artist are needed."), 400
         aid = d.execute("INSERT INTO albums(title,artist,year,created) VALUES(?,?,?,?)",
                         (title[:300], artist[:300], (b.get("year") or "")[:4], time.time())).lastrowid
-    if "rating" in b:
-        d.execute("UPDATE albums SET rating=? WHERE id=?", (max(0, min(5, int(b.get("rating") or 0))), aid))
-    lid = d.execute("INSERT INTO listens(album_id,date,notes,created) VALUES(?,?,?,?)",
-                    (aid, _valid_date(b.get("date")), (b.get("notes") or "")[:5000], time.time())).lastrowid
+    outcome = "bailed" if b.get("outcome") == "bailed" else "finished"
+    if "rating" in b and outcome == "finished":
+        d.execute("UPDATE albums SET rating=? WHERE id=?", (_tier(b.get("rating")), aid))
+    lid = d.execute("INSERT INTO listens(album_id,date,notes,created,outcome,stopped_at) VALUES(?,?,?,?,?,?)",
+                    (aid, _valid_date(b.get("date")), (b.get("notes") or "")[:5000], time.time(), outcome,
+                     _track(b.get("stopped_at")) if outcome == "bailed" else None)).lastrowid
     d.commit()
     return jsonify(album_id=aid, listen_id=lid)
 
@@ -679,8 +718,12 @@ def api_edit_listen(lid):
         d.execute("UPDATE listens SET date=? WHERE id=?", (_valid_date(b["date"]), lid))
     if "notes" in b:
         d.execute("UPDATE listens SET notes=? WHERE id=?", ((b["notes"] or "")[:5000], lid))
+    if b.get("outcome") in ("finished", "bailed"):
+        d.execute("UPDATE listens SET outcome=? WHERE id=?", (b["outcome"], lid))
+    if "stopped_at" in b:
+        d.execute("UPDATE listens SET stopped_at=? WHERE id=?", (_track(b["stopped_at"]), lid))
     if "rating" in b:
-        d.execute("UPDATE albums SET rating=? WHERE id=?", (max(0, min(5, int(b["rating"] or 0))), row["album_id"]))
+        d.execute("UPDATE albums SET rating=? WHERE id=?", (_tier(b["rating"]), row["album_id"]))
     d.commit()
     return jsonify(ok=True)
 
@@ -723,14 +766,22 @@ DIG = Dig(DB_PATH)
 def _dig_library():
     d = db()
     rows = d.execute("""SELECT a.*, MAX(l.date) AS last FROM albums a JOIN listens l ON l.album_id=a.id
-                        WHERE l.deleted IS NULL GROUP BY a.id""").fetchall()
+                        WHERE l.deleted IS NULL AND l.outcome='finished' GROUP BY a.id""").fetchall()
     recent = sorted((r["last"] for r in rows), reverse=True)[:8]
     return [{"title": r["title"], "artist": r["artist"], "year": r["year"] or "", "genre": r["genre"] or "",
              "rating": r["rating"] or 0, "recent": r["last"] in recent} for r in rows]
 
 
+def _dig_avoid():
+    """Albums you tried and couldn't get through, unless you later finished them."""
+    return [{"title": r["title"], "artist": r["artist"]} for r in db().execute(
+        """SELECT a.title, a.artist FROM albums a WHERE
+             EXISTS (SELECT 1 FROM listens l WHERE l.album_id=a.id AND l.deleted IS NULL AND l.outcome='bailed') AND
+             NOT EXISTS (SELECT 1 FROM listens l WHERE l.album_id=a.id AND l.deleted IS NULL AND l.outcome='finished')""")]
+
+
 def _dig_fresh(cards, lib):
-    have = {key_of(a["title"], a["artist"]) for a in lib}
+    have = {key_of(a["title"], a["artist"]) for a in lib + _dig_avoid()}
     return [c for c in cards if c["key"] not in have]
 
 
@@ -742,7 +793,7 @@ def api_dig():
         return jsonify(cards=[], at=0)
     cards, at = DIG.load()
     if cards is None or len(_dig_fresh(cards, lib)) < 3:
-        cards, at = DIG.build(lib), time.time()
+        cards, at = DIG.build(lib, avoid=_dig_avoid()), time.time()
         DIG.save(cards)
     return jsonify(cards=_dig_fresh(cards, lib), at=at)
 
@@ -752,7 +803,7 @@ def api_dig():
 def api_dig_again():
     lib = _dig_library()
     try:
-        cards = DIG.build(lib, seed=time.time())
+        cards = DIG.build(lib, seed=time.time(), avoid=_dig_avoid())
     except Exception as e:  # keep the old crate rather than an empty one
         app.logger.warning("dig: %s", e)
         return jsonify(error="Couldn't dig right now. Try again in a minute."), 502
@@ -787,7 +838,7 @@ def api_dig_album(dz_id):
 def api_map():
     d = db()
     rows = d.execute("""SELECT a.id, a.artist, a.genre, MAX(l.date) AS last FROM albums a JOIN listens l ON l.album_id=a.id
-                        WHERE l.deleted IS NULL GROUP BY a.id""").fetchall()
+                        WHERE l.deleted IS NULL AND l.outcome='finished' GROUP BY a.id""").fetchall()
     lib = [{"album_id": r["id"], "artist": r["artist"], "genre": r["genre"] or "", "last": r["last"]} for r in rows]
     try:
         m = DIG.build_map(lib, frontier_max=26 if is_owner() else 0)
@@ -827,9 +878,9 @@ def index():
             f'<meta property="og:url" content="{PUBLIC_URL}/">', '<meta name="twitter:card" content="summary_large_image">']
     if st["public"] == "1":
         d = db()
-        n = d.execute("SELECT count(DISTINCT album_id) FROM listens WHERE deleted IS NULL").fetchone()[0]
+        n = d.execute("SELECT count(DISTINCT album_id) FROM listens WHERE deleted IS NULL AND outcome='finished'").fetchone()[0]
         last = d.execute("""SELECT a.title, a.artist, a.cover FROM listens l JOIN albums a ON a.id=l.album_id
-                             WHERE l.deleted IS NULL ORDER BY l.date DESC, l.created DESC LIMIT 1""").fetchone()
+                             WHERE l.deleted IS NULL AND l.outcome='finished' ORDER BY l.date DESC, l.created DESC LIMIT 1""").fetchone()
         desc = f"{n} albums heard from the first track to the last." + (f" Last on the stage: {last['title']} by {last['artist']}." if last else "")
         meta.append(f'<meta property="og:description" content="{escape(desc)}">')
         meta.append(f'<meta name="description" content="{escape(desc)}">')

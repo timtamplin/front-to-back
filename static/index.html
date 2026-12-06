@@ -321,11 +321,40 @@ select.sort option{background:#222}
 .bartist{color:var(--accent);font-size:1.0625rem;font-weight:500;letter-spacing:-.015em;margin:3px 0 0}
 .bmeta{color:var(--dim);font-size:.8125rem;margin:4px 0 0;font-weight:500}
 .brow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 0 0;padding-bottom:14px;border-bottom:1px solid var(--hair)}
-.stars{display:flex;margin-left:-7px}
-.stars button{width:34px;height:36px;border:0;background:none;padding:0;cursor:pointer;color:rgb(255 255 255/.16);display:grid;place-items:center;transition:transform .15s,color .2s}
-.stars button:active{transform:scale(.85)}
-.stars button.on{color:var(--accent)}
-.stars svg{width:19px;height:19px}
+.stars{display:flex;gap:6px;flex-wrap:wrap}
+.stars button{height:32px;padding:0 13px;border:0;border-radius:999px;background:rgb(255 255 255/.07);color:var(--dim);font-size:.8125rem;font-weight:600;cursor:pointer;transition:background-color .2s,color .2s,transform .12s,box-shadow .25s}
+.stars button:hover{color:var(--ink)}
+.stars button:active{transform:scale(.95)}
+.stars button.on.t1,.tier.t1{background:rgb(255 255 255/.17);color:var(--ink)}
+.stars button.on.t2,.tier.t2{background:color-mix(in srgb,var(--accent) 85%,#fff 0%);color:#111}
+.stars button.on.t3,.tier.t3{background:linear-gradient(135deg,#f9dc7f,#e2a63b);color:#2a1d05;box-shadow:0 0 0 1px rgb(255 222 140/.35),0 4px 16px -4px rgb(240 180 60/.6)}
+.tier{display:inline-block;font-size:.6875rem;font-weight:700;letter-spacing:.01em;padding:3px 9px;border-radius:999px;margin-left:6px;vertical-align:1px;box-shadow:none!important}
+.spine.ess::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#f9dc7f,#e2a63b)}
+/* how far you got */
+.outc{display:flex;padding:3px;border-radius:12px;background:var(--fill)}
+.outc button{flex:1;height:38px;border:0;border-radius:9px;background:none;color:var(--dim);font-size:.875rem;font-weight:600;cursor:pointer;transition:background-color .2s,color .2s}
+.outc button.on{background:rgb(255 255 255/.14);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.3)}
+.outc button[data-o=bailed].on{background:rgb(255 105 97/.18);color:#ff9a94}
+.dnftag{display:block;font-size:.75rem;font-weight:600;color:#ff9a94;margin-bottom:2px}
+/* didn't make it through: a faded row at the foot of the library */
+.dnf{margin-top:56px;padding-top:26px;border-top:1px solid var(--hair)}
+.dnf .dh{display:flex;align-items:baseline;gap:12px}
+.dnf h3{font-size:1.25rem;letter-spacing:-.02em;font-weight:680;margin:0}
+.dnf .dsub{color:var(--dim);font-size:.875rem;margin:4px 0 0}
+.drow{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(120px,12vw,150px);gap:18px;overflow-x:auto;scrollbar-width:none;padding:18px 2px 4px;scroll-snap-type:x proximity}
+.drow::-webkit-scrollbar{display:none}
+.dnfc{scroll-snap-align:start;display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer;color:inherit}
+.dnfc .cv{aspect-ratio:1;border-radius:5px;overflow:hidden;background:var(--fill);filter:grayscale(1) brightness(.6);opacity:.75;transition:filter .35s,opacity .35s,transform .25s cubic-bezier(.3,.7,.4,1)}
+.dnfc .cv img{width:100%;height:100%;object-fit:cover}
+@media(hover:hover){.dnfc:hover .cv{filter:none;opacity:1;transform:translateY(-2px)}}
+.dnfc:active .cv{transform:scale(.97)}
+.dnfc b,.dnfc span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8125rem}
+.dnfc b{font-weight:590;margin-top:8px;color:rgb(245 245 247/.75)}
+.dnfc span,.dnfc small{color:var(--dim)}
+.dnfc small{display:block;font-size:.6875rem;margin-top:2px}
+#dpop{transform-origin:top left}
+#dpop .acts{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:560px){.drow{grid-auto-columns:34vw;gap:12px}}
 .bsec{margin-top:18px}
 .bsec h4{font-size:.8125rem;font-weight:600;color:var(--dim);margin:0 0 6px;letter-spacing:0}
 .tracks{list-style:none;margin:0;padding:0;columns:2 230px;column-gap:28px}
@@ -500,6 +529,12 @@ dialog.closing::backdrop{opacity:0}
   </div>
   <nav class="jump" id="jump" aria-label="Jump to" hidden></nav>
   <div id="list"></div>
+  <section class="dnf" id="dnf" hidden aria-labelledby="dnfTitle">
+    <div class="dh"><h3 id="dnfTitle">Didn’t make it through</h3><span class="count" id="dnfCount"></span></div>
+    <p class="dsub">Albums you started and couldn’t feel your way through.</p>
+    <div class="drow" id="drow"></div>
+  </section>
+  <div class="pop" id="dpop" hidden role="dialog" aria-label="Didn't finish"></div>
   <div class="signout" id="foot"><span class="owner-only" hidden><button class="btn plain" type="button" id="shareBtn">Sharing</button></span><span id="spLink"></span><form class="owner-only" method="post" action="/logout" hidden><button class="btn plain" type="submit">Sign out</button></form><a class="btn plain visitor-only" href="/login" hidden>Sign in</a></div>
 </main>
 
@@ -524,11 +559,13 @@ dialog.closing::backdrop{opacity:0}
       <div id="stepLog" hidden>
         <div class="chosen" id="chosen"></div>
         <div class="form" style="margin-top:16px">
+          <div class="outc w" id="outc" role="group" aria-label="How far did you get"><button type="button" data-o="finished" class="on">Front to back</button><button type="button" data-o="bailed">Didn’t finish</button></div>
           <label class="w" id="mTitleL" hidden>Album<input id="m-title" autocomplete="off"></label>
           <label id="mArtistL" hidden>Artist<input id="m-artist" autocomplete="off"></label>
           <label id="mYearL" hidden>Released<input id="m-year" inputmode="numeric" maxlength="4" placeholder="1977"></label>
           <label>Listened on<input id="f-date" type="date" required></label>
-          <div class="lbl">Rating<div class="stars" id="frate" role="group" aria-label="Rating"></div></div>
+          <div class="lbl" id="rateL">Rating<div class="stars" id="frate" role="group" aria-label="Rating"></div></div>
+          <label id="stopL" hidden>Stopped around track<input id="f-stop" inputmode="numeric" maxlength="3" placeholder="Not sure" autocomplete="off"></label>
           <label class="w">Notes<textarea id="f-notes" placeholder="Where you were, what stuck with you"></textarea></label>
         </div>
       </div>
@@ -545,6 +582,7 @@ dialog.closing::backdrop{opacity:0}
   <div class="sbody">
     <div class="opt"><b>Anyone with the link can browse</b><small>Visitors can look through your library and turn sleeves over, but can’t change anything.</small><input class="sw" type="checkbox" id="sh-public"></div>
     <div class="opt"><b>Show my notes</b><small>The notes you write about each listen.</small><input class="sw" type="checkbox" id="sh-notes"></div>
+    <div class="opt"><b>Show albums I didn’t finish</b><small>The record of albums you tried and couldn’t get through.</small><input class="sw" type="checkbox" id="sh-bailed"></div>
     <div class="opt"><b>Show what I’m playing</b><small>Visitors see the Now Playing pill when Spotify is on.</small><input class="sw" type="checkbox" id="sh-now"></div>
     <label class="w">Your name, shown to visitors<input type="text" id="sh-name" maxlength="60" placeholder="Optional" autocomplete="off"></label>
     <div class="linkrow" id="shLink"><code id="shUrl"></code><button class="btn pri" type="button" id="shCopy">Copy link</button></div>
@@ -588,7 +626,7 @@ function anim(el,kf,{response=.4,damping=1,delay=0}={}){
 
 /* ---------- state ---------- */
 let albums=[],spot=+store.get('ftb-spot')||null,turned=null,flight=null,undoFn=null,toastT=null;
-let resultsQ='',mode='new',pick=null,editListen=null,fRating=0,searchSeq=0,searchT=null,results=[];
+let resultsQ='',mode='new',pick=null,editListen=null,fRating=0,fOutcome='finished',searchSeq=0,searchT=null,results=[];
 let preview=null;   // a suggestion standing on the stage, not (yet) in the library
 const byId=id=>albums.find(a=>a.id===id)||(preview&&preview.id===id?preview:null);
 
@@ -609,7 +647,10 @@ function art(a,big,url){
 }
 const under=a=>safe(a.thumb)&&a.thumb!==a.cover?`<img src="${esc(a.thumb)}" alt="">`:'';
 const SRC={itunes:'Apple Music',spotify:'Spotify',musicbrainz:'MusicBrainz',deezer:'Deezer'};
-const stars=n=>[1,2,3,4,5].map(i=>`<button type="button" data-r="${i}" class="${i<=n?'on':''}" aria-label="${i} star${i>1?'s':''}" aria-pressed="${i<=n}"><svg><use href="#i-star"/></svg></button>`).join('');
+const TIERS=['','Good','Loved','Essential'];
+// the rating control: three tiers for albums you got through; tap the chosen one again to clear it
+const stars=n=>[1,2,3].map(i=>`<button type="button" data-r="${i}" class="t${i}${i===n?' on':''}" aria-pressed="${i===n}">${TIERS[i]}</button>`).join('');
+const tierTag=n=>n?`<span class="tier t${n}">${TIERS[n]}</span>`:'';
 const lastListen=()=>albums.flatMap(a=>a.listens.map(l=>({...l,a}))).sort((x,y)=>y.date.localeCompare(x.date)||y.id-x.id)[0];
 
 /* colour from the cover: the most vivid hue, weighted by saturation */
@@ -648,7 +689,7 @@ function renderStage(fresh){
       <p class="turn"><svg><use href="#i-turn"/></svg>${matchMedia('(hover: none)').matches?'Tap to turn it over · swipe for the next':'Click the sleeve to turn it over'}</p>
     </div>
     <div class="liner" id="liner">
-      ${a.preview?`<p class="heard sug">Suggested · ${esc(a.lane_label)}</p>`:`<p class="heard">Heard through ${esc(fmt(l.date,true))}${n>1?` · ${n} times`:''}</p>`}
+      ${a.preview?`<p class="heard sug">Suggested · ${esc(a.lane_label)}</p>`:`<p class="heard">Heard through ${esc(fmt(l.date,true))}${n>1?` · ${n} times`:''}${tierTag(a.rating)}</p>`}
       <h2>${esc(a.title)}</h2>
       <p class="sartist">${esc(a.artist)}</p>
       <p class="smeta">${[a.genre,a.year,a.tracks.length?`${a.tracks.length} songs, ${dur(a.runtime_ms)}`:''].filter(Boolean).map(esc).join(' · ')}</p>
@@ -687,7 +728,7 @@ function groupsOf(v){
     else if(group==='album'){const c=sortName(a.title)[0]||'#';k=/[a-z]/.test(c)?c.toUpperCase():'#';label=k}
     else if(group==='genre'){label=a.genre||'No genre';k=a.genre?'1'+a.genre.toLowerCase():'2'}
     else if(group==='decade'){const y=+a.year;label=y?`${Math.floor(y/10)*10}s`:'Year unknown';k=y?String(Math.floor(y/10)*10):'9999'}
-    else if(group==='rating'){label=a.rating?'★'.repeat(a.rating):'Unrated';k=String(9-a.rating)}
+    else if(group==='rating'){label=a.rating?TIERS[a.rating]:'Unrated';k=String(9-a.rating)}
     else{const n=a.listens.length;label=n>=3?'Heard 3+ times':n===2?'Heard twice':'Heard once';k=String(9-Math.min(n,3))}
     return {a,k,label}});
   if(group==='artist')keyed.sort((x,y)=>(x.k==='#')-(y.k==='#')||byArtist(x.a,y.a));
@@ -708,7 +749,7 @@ function spineColor(a){
 }
 function spine(a){
   const {bg,dark}=spineColor(a),discs=new Set(a.tracks.map(t=>t.disc)).size;
-  return `<button class="spine${dark?' dk':''}${a.id===spot?' on':''}" type="button" data-spot="${a.id}" style="--c:${bg};--w:${discs>1?56:40}px" title="${esc(a.title)} · ${esc(a.artist)}" aria-label="${esc(a.title)} by ${esc(a.artist)}"><span class="st">${esc(a.title)}</span><span class="sa">${esc(a.artist)}</span>${a.year?`<span class="sy">${esc(a.year)}</span>`:''}</button>`;
+  return `<button class="spine${dark?' dk':''}${a.rating===3?' ess':''}${a.id===spot?' on':''}" type="button" data-spot="${a.id}" style="--c:${bg};--w:${discs>1?56:40}px" title="${esc(a.title)} · ${esc(a.artist)}" aria-label="${esc(a.title)} by ${esc(a.artist)}"><span class="st">${esc(a.title)}</span><span class="sa">${esc(a.artist)}</span>${a.year?`<span class="sy">${esc(a.year)}</span>`:''}</button>`;
 }
 function listRow(a){
   const n=a.listens.length;
@@ -792,7 +833,8 @@ function backHTML(a){
       <div style="display:flex;gap:6px"><button class="btn pri" type="button" data-again>Log a listen</button></div></div>`}
     <section class="bsec"><h4>Tracklist</h4>${a.tracks.length?`<ol class="tracks">${rows}</ol>${a.year||SRC[a.source]?`<p class="tfoot">${[a.year?'Released '+esc(a.year):'',SRC[a.source]?'Details from '+SRC[a.source]:''].filter(Boolean).join(' · ')}</p>`:''}`:`<p class="tfoot" style="margin:0">${a.preview&&a.loading?'Fetching the tracklist…':'No tracklist for this album.'}</p>`}</section>
     ${a.preview?`<section class="bsec"><h4>Why this one</h4><p style="margin:0;font-size:.9375rem;color:rgb(245 245 247/.85)">${esc(a.reason)}</p><div class="bacts"><a class="btn" href="${esc(spotifySearch(a))}" target="_blank" rel="noopener">Listen on Spotify</a><button class="btn plain" type="button" data-dignot style="color:var(--dim)">Not for me</button></div></section>`:''}
-    ${a.preview?'':`<section class="bsec"><h4>${me.owner?'Your listens':'Listens'}</h4>${a.listens.map(l=>me.owner?`<button class="lrow" type="button" data-listen="${l.id}"><b>${esc(fmt(l.date))}</b>${l.notes?`<span>${esc(l.notes)}</span>`:'<span class="no">No notes</span>'}<i>Edit</i></button>`:`<div class="lrow"><b>${esc(fmt(l.date))}</b>${l.notes?`<span>${esc(l.notes)}</span>`:''}</div>`).join('')}</section>
+    ${a.preview?'':`<section class="bsec"><h4>${me.owner?'Your listens':'Listens'}</h4>${attempts(a).map(l=>{const tag=l.outcome==='bailed'?`<em class="dnftag">Didn’t finish${l.stopped_at?` · stopped around track ${esc(l.stopped_at)}`:''}</em>`:'';
+      return me.owner?`<button class="lrow" type="button" data-listen="${l.id}"><b>${esc(fmt(l.date))}</b><span>${tag}${l.notes?esc(l.notes):tag?'':'<span class="no">No notes</span>'}</span><i>Edit</i></button>`:`<div class="lrow"><b>${esc(fmt(l.date))}</b><span>${tag}${esc(l.notes)}</span></div>`}).join('')}</section>
     <div class="bacts"><button class="btn" type="button" data-cover>${a.cover?'Replace cover':'Add cover'}</button></div>`}
   </div>`;
 }
@@ -853,13 +895,13 @@ addEventListener('hashchange',onHash);
 addEventListener('resize',()=>{if(turned==null)return;const {S,x,y}=sleeveRect(),lift=$('#lift');sleeveAnims.forEach(an=>an.cancel());sleeveAnims=[];Object.assign(lift.style,{width:S+'px',height:S+'px',transform:`translate(${x}px,${y}px)`})});
 
 /* ---------- load + render ---------- */
-function render(){
+function render(){renderDnf();
   if(!byId(spot)){spot=lastListen()?.a.id??null}
   renderStage(false);renderList();
   if(turned!=null){const a=byId(turned);if(a){$('#back').innerHTML=backHTML(a)}else closeSleeve()}
 }
 async function load(){
-  try{albums=(await api('/api/albums')).albums;render()}
+  try{const j=await api('/api/albums');albums=j.albums;bailedAlbums=j.bailed||[];render()}
   catch(e){if(e.message!=='login')$('#list').innerHTML='<p class="none">Couldn’t load your library. Refresh to try again.</p>'}
 }
 function toast(msg,fn){
@@ -877,6 +919,13 @@ function showStep(log){
   const s=log?$('#stepLog'):$('#stepFind');s.classList.remove('step');void s.offsetWidth;s.classList.add('step');
 }
 function paintRate(){$('#frate').innerHTML=stars(fRating)}
+function paintOutcome(){
+  const b=fOutcome==='bailed';
+  document.querySelectorAll('#outc [data-o]').forEach(x=>x.classList.toggle('on',x.dataset.o===fOutcome));
+  $('#rateL').hidden=b;$('#stopL').hidden=!b;
+  $('#f-notes').placeholder=b?'What put you off?':'Where you were, what stuck with you';
+}
+$('#outc').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;fOutcome=b.dataset.o;paintOutcome()});
 function chosenCard(){
   const manual=mode==='manual';
   ['#mTitleL','#mArtistL','#mYearL'].forEach(s=>$(s).hidden=!manual);
@@ -888,6 +937,7 @@ function chosenCard(){
 }
 function openSheet(m,o={}){
   mode=m;pick=o.pick||null;editListen=o.listen||null;fRating=o.rating||0;paintRate();
+  fOutcome=editListen?.outcome||o.outcome||'finished';$('#f-stop').value=editListen?.stopped_at||'';paintOutcome();
   $('#ferr').textContent='';$('#f-date').value=editListen?.date||today();$('#f-notes').value=editListen?.notes||'';
   $('#delBtn').hidden=m!=='edit';$('#saveBtn').textContent=m==='edit'?'Save':'Log it';
   $('#stitle').textContent=m==='edit'?'Edit listen':m==='again'?'Another listen':'Log an album';
@@ -933,7 +983,8 @@ $('#delBtn').addEventListener('click',async()=>{
 });
 $('#form').addEventListener('submit',async e=>{
   e.preventDefault();
-  const base={date:$('#f-date').value,notes:$('#f-notes').value.trim(),rating:fRating},btn=$('#saveBtn'),m=mode;
+  const bailed=fOutcome==='bailed',base={date:$('#f-date').value,notes:$('#f-notes').value.trim(),outcome:fOutcome,stopped_at:bailed?$('#f-stop').value.trim():null},btn=$('#saveBtn'),m=mode;
+  if(!bailed)base.rating=fRating;
   btn.disabled=true;$('#ferr').textContent='';if(m==='new')btn.textContent='Fetching details…';
   try{
     let id;
@@ -946,6 +997,9 @@ $('#form').addEventListener('submit',async e=>{
       id=(await api('/api/listens',{method:'POST',body:JSON.stringify(body)})).album_id;
     }
     closeSheet();await load();
+    if(bailed&&m!=='edit'){   // a try that didn't take: it goes to the record, not the stage
+      if(pick?.source==='deezer'&&preview){const k=preview.key;api('/api/dig/dismiss',{method:'POST',body:JSON.stringify({key:k})}).catch(()=>{});dropFromCrate(k);if(turned!=null){closeSleeve();setTimeout(leaveStage,700)}else leaveStage()}
+      toast('Noted under Didn’t make it through');return}
     if(pick?.source==='deezer'&&id!=null){digLogged(pick,id);return}
     if(id!=null&&turned==null)spotlight(id);
   }catch(err){$('#ferr').textContent=err.message}
@@ -970,10 +1024,10 @@ document.addEventListener('click',async e=>{
   if(t.closest('[data-again]')){const a=byId(turned??spot);if(a)openSheet('again',{pick:pickFor(a),rating:a.rating});return}
   if(t.closest('[data-cover]')){$('#coverFile').click();return}
   const lr=t.closest('[data-listen]');
-  if(lr){const a=byId(turned),l=a.listens.find(x=>x.id===+lr.dataset.listen);openSheet('edit',{pick:pickFor(a),listen:l,rating:a.rating});return}
+  if(lr){const a=byId(turned),l=attempts(a).find(x=>x.id===+lr.dataset.listen);openSheet('edit',{pick:pickFor(a),listen:l,rating:a.rating});return}
   const st=t.closest('#brate [data-r]');
   if(st){const a=byId(turned),n=+st.dataset.r,r=a.rating===n?0:n,prev=a.rating;a.rating=r;$('#brate').innerHTML=stars(r);
-    try{await api(`/api/listens/${a.listens[0].id}`,{method:'PATCH',body:JSON.stringify({rating:r})});renderList()}catch(err){a.rating=prev;$('#brate').innerHTML=stars(prev);toast(err.message)}return}
+    try{await api(`/api/listens/${a.listens[0].id}`,{method:'PATCH',body:JSON.stringify({rating:r})});renderList();if(spot===a.id)renderStage(false)}catch(err){a.rating=prev;$('#brate').innerHTML=stars(prev);toast(err.message)}return}
   if(t.closest('#undo')){$('#toast').classList.add('off');undoFn&&undoFn()}
 });
 document.addEventListener('keydown',e=>{
@@ -989,7 +1043,7 @@ document.addEventListener('keydown',e=>{
     if(n!=null){e.preventDefault();spotlight(n)}
   }
 });
-$('#q').addEventListener('input',renderList);
+$('#q').addEventListener('input',()=>{renderList();renderDnf()});
 $('#group').value=group;
 $('#group').addEventListener('change',()=>{group=$('#group').value;store.set('ftb-group',group);renderList(true)});
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;store.set('ftb-view',view);renderList(true)}));
@@ -1380,6 +1434,37 @@ function mapFilter(){   // search on the map: matching artists stay lit
   M.cull();
 }
 
+
+/* ---------- didn't make it through ---------- */
+let bailedAlbums=[];
+const attempts=a=>[...(a.listens||[]),...(a.tries||[])].sort((x,y)=>y.date.localeCompare(x.date)||y.id-x.id);
+function renderDnf(){
+  const q=$('#q').value.trim().toLowerCase();
+  const v=bailedAlbums.filter(a=>!q||[a.title,a.artist,a.genre,...a.tries.map(t=>t.notes)].join(' ').toLowerCase().includes(q))
+    .sort((x,y)=>(y.tries[0]?.date||'').localeCompare(x.tries[0]?.date||''));
+  $('#dnf').hidden=!v.length;if(!v.length)return;
+  $('#dnfCount').textContent=`${v.length} album${v.length===1?'':'s'}`;
+  $('#drow').innerHTML=v.map(a=>{const t=a.tries[0];return `<button class="dnfc" type="button" data-dnf="${a.id}"><div class="cv">${art(a)}</div><b>${esc(a.title)}</b><span>${esc(a.artist)}</span><small>${t.stopped_at?`Stopped around track ${esc(t.stopped_at)} · `:''}${esc(fmt(t.date))}</small></button>`}).join('');
+}
+function closeDpop(){const p=$('#dpop');if(p.hidden)return;const a=anim(p,[{opacity:1},{opacity:0,transform:'scale(.97)'}],{response:.22});a.finished.then(()=>{p.hidden=true;a.cancel()}).catch(()=>{})}
+document.addEventListener('click',e=>{
+  const t=e.target,c=t.closest('[data-dnf]'),pop=$('#dpop');
+  if(c){const a=bailedAlbums.find(x=>x.id===+c.dataset.dnf);if(!a)return;
+    pop.innerHTML=`<div class="row"><div class="cv">${art(a)}</div><div><b>${esc(a.title)}</b><span class="sub">${esc(a.artist)}${a.year?' · '+esc(a.year):''}</span></div></div>
+      ${a.tries.map(tr=>`<p style="margin:12px 0 0;font-size:.8125rem"><span style="color:var(--dim)">${esc(fmt(tr.date))}${tr.stopped_at?` · stopped around track ${esc(tr.stopped_at)}`:''}</span>${tr.notes?`<br><span style="color:rgb(245 245 247/.85)">${esc(tr.notes)}</span>`:''}</p>`).join('')}
+      ${me.owner?`<div class="acts"><button class="btn pri" type="button" data-dtry="${a.id}">Try again</button><button class="btn" type="button" data-dedit="${a.id}">Edit</button></div>`:''}`;
+    const r=c.getBoundingClientRect();pop.hidden=false;const pw=pop.offsetWidth,ph=pop.offsetHeight;
+    // beside the cover when there's room, otherwise below it
+    const side=r.right+12+pw<innerWidth-12;
+    pop.style.right='auto';pop.style.left=(side?r.right+12:Math.max(12,Math.min(innerWidth-pw-12,r.left)))+'px';
+    pop.style.top=Math.max(64,Math.min(innerHeight-ph-12,side?r.top:r.bottom+10))+'px';
+    anim(pop,[{opacity:0,transform:'scale(.96)'},{opacity:1,transform:'none'}],{response:.3});return}
+  const tr=t.closest('[data-dtry]');if(tr){const a=bailedAlbums.find(x=>x.id===+tr.dataset.dtry);closeDpop();openSheet('again',{pick:pickFor(a)});return}
+  const ed=t.closest('[data-dedit]');if(ed){const a=bailedAlbums.find(x=>x.id===+ed.dataset.dedit);closeDpop();openSheet('edit',{pick:pickFor(a),listen:a.tries[0],rating:a.rating});return}
+  if(!pop.hidden&&!t.closest('#dpop'))closeDpop();
+});
+addEventListener('scroll',()=>{if(!$('#dpop').hidden)closeDpop()},{passive:true});
+
 /* ---------- bar frosts once content scrolls under it ---------- */
 const bar=$('#bar');const onScroll=()=>bar.classList.toggle('scrolled',scrollY>6);addEventListener('scroll',onScroll,{passive:true});onScroll();
 
@@ -1399,9 +1484,9 @@ function sheetIn(d){
 }
 const share=$('#share');
 function paintShare(){
-  $('#sh-public').checked=me.public;$('#sh-notes').checked=me.notes;$('#sh-now').checked=me.now;$('#sh-name').value=me.name;
+  $('#sh-public').checked=me.public;$('#sh-notes').checked=me.notes;$('#sh-now').checked=me.now;$('#sh-bailed').checked=me.bailed;$('#sh-name').value=me.name;
   $('#shUrl').textContent=me.url.replace(/^https?:\/\//,'');$('#shLink').hidden=!me.public;$('#shOff').hidden=me.public;
-  ['#sh-notes','#sh-now'].forEach(s=>$(s).closest('.opt').style.opacity=me.public?1:.45);
+  ['#sh-notes','#sh-now','#sh-bailed'].forEach(s=>$(s).closest('.opt').style.opacity=me.public?1:.45);
 }
 async function saveShare(body){
   try{const j=await api('/api/settings',{method:'POST',body:JSON.stringify(body)});me={...me,...j,owner:true};paintShare()}
@@ -1412,6 +1497,7 @@ share.addEventListener('click',e=>{if(e.target===share||e.target.closest('[data-
 $('#sh-public').addEventListener('change',e=>saveShare({public:e.target.checked}));
 $('#sh-notes').addEventListener('change',e=>saveShare({notes:e.target.checked}));
 $('#sh-now').addEventListener('change',e=>saveShare({now:e.target.checked}));
+$('#sh-bailed').addEventListener('change',e=>saveShare({bailed:e.target.checked}));
 let nameT=null;$('#sh-name').addEventListener('input',e=>{clearTimeout(nameT);nameT=setTimeout(()=>saveShare({name:e.target.value}),600)});
 $('#shCopy').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText(me.url+'/');$('#shCopy').textContent='Copied';setTimeout(()=>$('#shCopy').textContent='Copy link',1600)}

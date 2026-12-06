@@ -89,17 +89,21 @@ class Dig:
         albums.sort(key=lambda a: -(a.get("fans") or 0))
         return rnd.choice(albums[:3]) if albums else None
 
-    def build(self, library, per_lane=2, seed=None):
+    def build(self, library, per_lane=2, seed=None, avoid=()):
         """library: [{'title','artist','year','genre','rating','plays','last'}]. Returns a list of suggestions."""
         rnd = random.Random(seed)
         with self._c() as c:
             dismissed = {r[0] for r in c.execute("SELECT k FROM dig_dismissed")}
         have_artists = {" ".join(tokens(re.split(r",| & | feat\.? ", a["artist"])[0])) for a in library}
-        have_keys = {key_of(a["title"], a["artist"]) for a in library}
+        have_keys = {key_of(a["title"], a["artist"]) for a in list(library) + list(avoid)}
+        # artists you bailed on (and never finished anything by) aren't suggested again
+        finished_artists = {" ".join(tokens(re.split(r",| & | feat\.? ", a["artist"])[0])) for a in library}
+        avoid_artists = {" ".join(tokens(re.split(r",| & | feat\.? ", a["artist"])[0])) for a in avoid} - finished_artists
         taken = set()
 
         def fresh(artist_name):
-            return " ".join(tokens(artist_name)) not in have_artists
+            k = " ".join(tokens(artist_name))
+            return k not in have_artists and k not in avoid_artists
 
         def card(lane, album, artist_name, reason):
             k = key_of(album["title"], artist_name)
@@ -113,7 +117,7 @@ class Dig:
                     "thumb": album.get("cover_medium") or album.get("cover_big") or ""}
 
         # seeds: what you rated highest, with a little weight for what you heard most recently
-        weights = [(3 if a["rating"] >= 5 else 2 if a["rating"] == 4 else 1) + (1 if a.get("recent") else 0) for a in library]
+        weights = [(3 if a["rating"] >= 3 else 2 if a["rating"] == 2 else 1) + (1 if a.get("recent") else 0) for a in library]
         seeds = []
         pool = list(zip(library, weights))
         while pool and len(seeds) < 8:

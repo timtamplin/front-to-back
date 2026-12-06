@@ -12,7 +12,11 @@ cover into `data/covers/`, then serves both itself.
   asked alongside MusicBrainz whenever iTunes has no full match. Duplicates across catalogues are merged,
   keeping the first (better-art) copy. Uses the client-credentials flow, so it never sees your Spotify account.
 - **Model:** `albums` (one row per record) and `listens` (one row per time you heard it, with date and
-  notes). The rating belongs to the album. Deleting a listen is a soft delete, so Undo works.
+  notes). Each listen has an `outcome`: `finished` (front to back) or `bailed` (tried, couldn't get
+  through it, with an optional `stopped_at` track). Only albums with a finished listen are in the library;
+  bailed-only albums show in the "Didn't make it through" record and are avoided by Dig. The rating
+  belongs to the album and is a tier: 1 Good, 2 Loved, 3 Essential (converted from five stars once, on
+  2026-12-06; pre-conversion copy at `data/ftb-before-tiers.db`). Deleting a listen is a soft delete, so Undo works.
 - **Auth:** a single password (`FTB_PASSWORD` in `.env`) and a signed session cookie that lasts 180 days.
   Cookies are `Secure` by default; set `FTB_SECURE_COOKIE=0` in `.env` to sign in over plain http on the LAN.
 
