@@ -15,6 +15,7 @@ from functools import wraps
 from pathlib import Path
 
 import requests
+from PIL import Image
 from flask import (Flask, abort, g, jsonify, redirect, request, send_from_directory,
                    session)
 
@@ -188,6 +189,22 @@ def details(source, sid):
     return None
 
 
+def make_thumb(name):
+    """400px JPEG beside the original, for grids and lists."""
+    try:
+        with Image.open(COVERS / name) as im:
+            im = im.convert("RGB")
+            im.thumbnail((400, 400), Image.LANCZOS)
+            im.save(COVERS / f"t-{Path(name).stem}.jpg", "JPEG", quality=84, optimize=True)
+    except (OSError, ValueError):
+        pass
+
+
+def thumb_of(name):
+    t = f"t-{Path(name).stem}.jpg"
+    return t if (COVERS / t).exists() else name
+
+
 def fetch_cover(url, album_id):
     if not url:
         return None
@@ -197,10 +214,17 @@ def fetch_cover(url, album_id):
             ext = ".png" if "png" in r.headers["content-type"] else ".jpg"
             name = f"{album_id}-{int(time.time())}{ext}"
             (COVERS / name).write_bytes(r.content)
+            make_thumb(name)
             return name
     except requests.RequestException:
         pass
     return None
+
+
+# thumbnails for covers saved before thumbnails existed
+for _p in COVERS.iterdir():
+    if not _p.name.startswith("t-") and not (COVERS / f"t-{_p.stem}.jpg").exists():
+        make_thumb(_p.name)
 
 
 @app.get("/api/search")
@@ -241,6 +265,7 @@ def album_json(row, listens):
             "genre": row["genre"] or "", "tracks": json.loads(row["tracks"] or "[]"),
             "runtime_ms": row["runtime_ms"] or 0, "rating": row["rating"] or 0,
             "cover": f"/covers/{row['cover']}" if row["cover"] else "",
+            "thumb": f"/covers/{thumb_of(row['cover'])}" if row["cover"] else "",
             "source": row["source"] or "", "source_id": row["source_id"] or "", "listens": listens}
 
 
@@ -349,6 +374,7 @@ def api_upload_cover(aid):
     ext = ".png" if f.mimetype == "image/png" else ".webp" if f.mimetype == "image/webp" else ".jpg"
     name = f"{aid}-{int(time.time())}{ext}"
     f.save(COVERS / name)
+    make_thumb(name)
     db().execute("UPDATE albums SET cover=? WHERE id=?", (name, aid))
     db().commit()
     return jsonify(cover=f"/covers/{name}")
