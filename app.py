@@ -10,6 +10,7 @@ import re
 import secrets
 import sqlite3
 import time
+import unicodedata
 from datetime import date
 from functools import wraps
 from pathlib import Path
@@ -77,6 +78,8 @@ def _close(_):
 
 with sqlite3.connect(DB_PATH) as c:
     c.executescript(SCHEMA)
+    if "color" not in [r[1] for r in c.execute("PRAGMA table_info(albums)")]:
+        c.execute("ALTER TABLE albums ADD COLUMN color TEXT")  # a cover's main colour, for shelf spines
 
 
 # ---------- auth ----------
@@ -331,6 +334,29 @@ def search_all(q):
     return unique[:14], errors
 
 
+def itunes_genre(title, artist):
+    """Apple's genre for an album found elsewhere: find the artist, then the album among their releases.
+    Falls back to the artist's own genre when the album itself isn't on Apple."""
+    first = re.split(r",| & | feat\.? | x ", artist)[0].strip()
+    try:
+        r = HTTP.get("https://itunes.apple.com/search", params={"term": first, "entity": "musicArtist", "limit": 5}, timeout=6)
+        r.raise_for_status()
+        want = set(_tokens(first))
+        hit = next((x for x in r.json().get("results", []) if set(_tokens(x.get("artistName", ""))) == want), None)
+        if not hit:
+            return ""
+        r = HTTP.get("https://itunes.apple.com/lookup", params={"id": hit["artistId"], "entity": "album", "limit": 200}, timeout=8)
+        r.raise_for_status()
+    except (requests.RequestException, ValueError):
+        return ""
+    t = set(_tokens(_core(title)))
+    for x in r.json().get("results", [])[1:]:
+        xt = set(_tokens(_core(x.get("collectionName", ""))))
+        if t and len(t & xt) / len(t) >= .75:
+            return x.get("primaryGenreName", "")
+    return hit.get("primaryGenreName", "")
+
+
 def details(source, sid):
     """Full metadata for a chosen match: tracklist, runtime, big cover URL."""
     if source == "itunes":
@@ -401,6 +427,32 @@ def make_thumb(name):
         pass
 
 
+def cover_color(name):
+    """The cover's main colour as #rrggbb: its most common vivid hue if it has one, else its average tone."""
+    import colorsys
+    try:
+        with Image.open(COVERS / name) as im:
+            px = list(im.convert("RGB").resize((32, 32)).getdata())
+    except (OSError, ValueError):
+        return None
+    bins = {}
+    for r, g, b in px:
+        h, l, s = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
+        if s > .3 and .15 < l < .85:
+            k = int(h * 18)
+            w, acc = bins.get(k, (0, [0, 0, 0]))
+            bins[k] = (w + s, [acc[0] + r, acc[1] + g, acc[2] + b])
+    if bins:
+        k, (w, acc) = max(bins.items(), key=lambda kv: kv[1][0])
+        n = sum(1 for r, g, b in px if int(colorsys.rgb_to_hls(r / 255, g / 255, b / 255)[0] * 18) == k
+                and colorsys.rgb_to_hls(r / 255, g / 255, b / 255)[2] > .3
+                and .15 < colorsys.rgb_to_hls(r / 255, g / 255, b / 255)[1] < .85)
+        if w > 40 and n:
+            return "#%02x%02x%02x" % tuple(int(v / n) for v in acc)
+    n = len(px)
+    return "#%02x%02x%02x" % tuple(int(sum(p[i] for p in px) / n) for i in range(3))
+
+
 def thumb_of(name):
     t = f"t-{Path(name).stem}.jpg"
     return t if (COVERS / t).exists() else name
@@ -427,6 +479,10 @@ for _p in COVERS.iterdir():
     if not _p.name.startswith("t-") and not (COVERS / f"t-{_p.stem}.jpg").exists():
         make_thumb(_p.name)
 
+with sqlite3.connect(DB_PATH) as c:
+    for _id, _cov in c.execute("SELECT id, cover FROM albums WHERE cover IS NOT NULL AND color IS NULL").fetchall():
+        c.execute("UPDATE albums SET color=? WHERE id=?", (cover_color(thumb_of(_cov)), _id))
+
 
 @app.get("/api/search")
 @login_required
@@ -441,7 +497,13 @@ def api_search():
 
 
 def _tokens(s):
-    return re.findall(r"[a-z0-9]+", s.lower())
+    s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower()
+    return re.findall(r"[a-z0-9]+", s)
+
+
+def _core(title):
+    """Title without bracketed edition notes: 'Jagged Little Pill (2015 Remaster)' -> 'Jagged Little Pill'."""
+    return re.sub(r"\s*[\(\[].*?[\)\]]", "", title).split(" - ")[0]
 
 
 # ---------- albums & listens ----------
@@ -451,6 +513,7 @@ def album_json(row, listens):
             "runtime_ms": row["runtime_ms"] or 0, "rating": row["rating"] or 0,
             "cover": f"/covers/{row['cover']}" if row["cover"] else "",
             "thumb": f"/covers/{thumb_of(row['cover'])}" if row["cover"] else "",
+            "color": row["color"] or "",
             "source": row["source"] or "", "source_id": row["source_id"] or "", "listens": listens}
 
 
@@ -494,6 +557,8 @@ def api_log():
                 info = None
             if not info:
                 return jsonify(error="Couldn't fetch that album's details. Try again."), 502
+            if not info["genre"]:
+                info["genre"] = itunes_genre(info["title"], info["artist"])
             cur = d.execute("INSERT INTO albums(title,artist,year,genre,tracks,runtime_ms,source,source_id,created)"
                             " VALUES(?,?,?,?,?,?,?,?,?)",
                             (info["title"], info["artist"], info["year"], info["genre"], json.dumps(info["tracks"]),
@@ -501,7 +566,7 @@ def api_log():
             aid = cur.lastrowid
             name = fetch_cover(info["art"], aid)
             if name:
-                d.execute("UPDATE albums SET cover=? WHERE id=?", (name, aid))
+                d.execute("UPDATE albums SET cover=?, color=? WHERE id=?", (name, cover_color(name), aid))
     else:
         title, artist = (b.get("title") or "").strip(), (b.get("artist") or "").strip()
         if not title or not artist:
@@ -560,7 +625,7 @@ def api_upload_cover(aid):
     name = f"{aid}-{int(time.time())}{ext}"
     f.save(COVERS / name)
     make_thumb(name)
-    db().execute("UPDATE albums SET cover=? WHERE id=?", (name, aid))
+    db().execute("UPDATE albums SET cover=?, color=? WHERE id=?", (name, cover_color(name), aid))
     db().commit()
     return jsonify(cover=f"/covers/{name}")
 
