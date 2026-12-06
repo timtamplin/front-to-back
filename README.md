@@ -59,4 +59,7 @@ music.brkovic.duckdns.org {
 
 ## Backup
 
-Everything lives in `data/` (database + covers).
+Everything lives in `data/` (database + covers), and the nightly system restic run (03:00 UTC, whole `/`)
+picks it up. A user timer, `ftb-snapshot.timer`, runs `snapshot.py` at 02:50 to write
+`data/ftb-snapshot.db`, a consistent copy made with sqlite's backup API. **Restore from that file**,
+not from `ftb.db`, which may have been copied mid-write.
