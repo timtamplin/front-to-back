@@ -329,6 +329,7 @@ select.sort option{background:#222}
 .stars button.on.t2,.tier.t2{background:color-mix(in srgb,var(--accent) 85%,#fff 0%);color:#111}
 .stars button.on.t3,.tier.t3{background:linear-gradient(135deg,#f9dc7f,#e2a63b);color:#2a1d05;box-shadow:0 0 0 1px rgb(255 222 140/.35),0 4px 16px -4px rgb(240 180 60/.6)}
 .tier{display:inline-block;font-size:.6875rem;font-weight:700;letter-spacing:.01em;padding:3px 9px;border-radius:999px;margin-left:6px;vertical-align:1px;box-shadow:none!important}
+.tile.ess .cv::after{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#f9dc7f,#e2a63b);box-shadow:0 1px 8px rgb(240 180 60/.45);pointer-events:none}
 .spine.ess::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#f9dc7f,#e2a63b)}
 /* how far you got */
 .outc{display:flex;padding:3px;border-radius:12px;background:var(--fill)}
@@ -740,7 +741,7 @@ function groupsOf(v){
   for(const e of keyed)add(e.k,e.label,group==='genre'?e.label.replace(/\/.*/,''):e.label,{a:e.a,sub:sub(e.a)});
   return [...G.values()];
 }
-const tile=(a,sub)=>`<button class="tile${a.id===spot?' on':''}" type="button" data-spot="${a.id}"><div class="cv">${art(a)}</div><b>${esc(a.title)}</b><span>${esc(sub)}</span></button>`;
+const tile=(a,sub)=>`<button class="tile${a.rating===3?' ess':''}${a.id===spot?' on':''}" type="button" data-spot="${a.id}"><div class="cv">${art(a)}</div><b>${esc(a.title)}</b><span>${esc(sub)}</span></button>`;
 function spineColor(a){
   let c=/^#[0-9a-f]{6}$/i.test(a.color)?a.color:null;
   if(!c){const h=hash(a.title+a.artist)%360;return {bg:`hsl(${h} 35% 32%)`,dark:false}}
