@@ -228,6 +228,54 @@ select.sort option{background:#222}
 .liner .acts .nope{color:var(--dim)}
 @media(max-width:560px){.crow{grid-auto-columns:42vw;gap:14px}.chead{flex-wrap:nowrap;align-items:center}.chead .arrow{display:none}.chead h3{font-size:1.375rem}.chead p{font-size:.8125rem}#digAgain{min-height:36px;padding:0 14px;font-size:.875rem}}
 
+
+/* the map: your artists as a chart of connected regions, unexplored artists at the edges */
+.mapbox{position:relative;margin-top:22px;height:clamp(460px,72vh,820px);border-radius:14px;overflow:hidden;
+  background:radial-gradient(70% 60% at 50% 45%,hsl(var(--hue) 18% 11%),hsl(var(--hue) 16% 6%)),hsl(var(--hue) 16% 6%);
+  box-shadow:inset 0 0 0 1px rgb(255 255 255/.06),inset 0 0 80px rgb(0 0 0/.5)}
+.mapbox::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgb(255 255 255/.07) 1px,transparent 1.2px);background-size:26px 26px;-webkit-mask-image:radial-gradient(80% 80% at 50% 50%,#000,transparent);mask-image:radial-gradient(80% 80% at 50% 50%,#000,transparent)}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.mapbox svg.grabbing{cursor:grabbing}
+.mapbox .edge{stroke:rgb(255 255 255/.16);stroke-width:calc(1.2px / var(--k,1));transition:stroke .25s,opacity .25s}
+.mapbox .edge.kin{stroke:rgb(255 255 255/.08);stroke-dasharray:calc(2px / var(--k,1)) calc(4px / var(--k,1))}
+.mapbox .edge.far{stroke:rgb(255 255 255/.1);stroke-dasharray:calc(4px / var(--k,1)) calc(4px / var(--k,1))}
+.mapbox .node{cursor:pointer;transition:opacity .25s}
+.mapbox .node .ring{fill:none;stroke-width:calc(2.5px / var(--k,1))}
+.mapbox .node.far .ring{stroke:rgb(255 255 255/.4);stroke-dasharray:calc(3px / var(--k,1)) calc(3px / var(--k,1));stroke-width:calc(1.4px / var(--k,1))}
+.mapbox .node.far image{filter:grayscale(1) brightness(.55);transition:filter .3s}
+.mapbox .node.far:hover image,.mapbox .node.far.sel image{filter:none}
+.mapbox .node text{font:600 calc(11.5px / var(--k,1)) var(--font);fill:rgb(245 245 247/.9);text-anchor:middle;paint-order:stroke;stroke:hsl(var(--hue) 16% 7%);stroke-width:calc(3px / var(--k,1));pointer-events:none}
+.mapbox .node.far text{font-weight:500;fill:rgb(245 245 247/.5)}
+.mapbox .region{font:700 calc(15px / var(--k,1)) var(--font);letter-spacing:.14em;text-transform:uppercase;text-anchor:middle;pointer-events:none;opacity:.32}
+.mapbox.focus .node:not(.hi),.mapbox.focus .edge:not(.hi){opacity:.12}
+.mapbox.focus .edge.hi{stroke:rgb(255 255 255/.5)}
+.mapbox::after{content:"";position:absolute;left:0;right:0;bottom:0;height:64px;pointer-events:none;background:linear-gradient(transparent,hsl(var(--hue) 16% 6%/.85))}
+.mlegend{position:absolute;z-index:1;left:14px;bottom:12px;right:130px;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.75rem;color:var(--dim);pointer-events:none}
+.mlegend span{display:inline-flex;flex:none;align-items:center;gap:6px;white-space:nowrap}
+.mlegend i{flex:none}
+.mlegend i{width:9px;height:9px;border-radius:50%;border:2px solid var(--c)}
+.mlegend i.u{border:1.5px dashed rgb(255 255 255/.45)}
+.mtools{position:absolute;z-index:1;right:12px;bottom:12px;display:flex;gap:6px}
+.mtools .btn{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;background:rgb(255 255 255/.08);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-size:1.0625rem}
+.mhint{position:absolute;top:12px;left:14px;font-size:.75rem;color:var(--dim);pointer-events:none}
+.mload{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);font-size:.9375rem}
+.mpop{position:absolute;z-index:3;width:min(300px,calc(100% - 24px));padding:14px;border-radius:16px;background:var(--sheet);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);box-shadow:0 0 0 .5px var(--hair),0 18px 50px -12px rgb(0 0 0/.7)}
+.mpop h5{margin:0;font-size:1.0625rem;font-weight:680;letter-spacing:-.015em;padding-right:30px}
+.mpop .sub{color:var(--dim);font-size:.8125rem;margin:2px 0 0}
+.mpop .x{position:absolute;top:10px;right:10px;width:28px;height:28px;min-height:0;padding:0;border-radius:50%}
+.mpop .x svg{width:12px;height:12px}
+.mpop .alb{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center;width:100%;margin-top:8px;padding:5px;border:0;border-radius:8px;background:none;text-align:left;cursor:pointer;font-size:.875rem}
+.mpop .alb:hover{background:var(--fill)}
+.mpop .alb .cv{width:40px;height:40px;border-radius:4px;overflow:hidden}
+.mpop .alb .cv img{width:100%;height:100%;object-fit:cover}
+.mpop .alb b{display:block;font-weight:590;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mpop .alb span{color:var(--dim);font-size:.75rem}
+.mpop .ph{width:56px;height:56px;border-radius:50%;overflow:hidden;float:right;margin:-2px 30px 6px 10px}
+.mpop .ph img{width:100%;height:100%;object-fit:cover}
+.mpop .acts{margin-top:12px}
+.mpop .acts .btn{min-height:36px;font-size:.875rem;padding:0 14px}
+@media(max-width:560px){.mapbox{height:66vh;margin-inline:calc(-1 * max(4vw,16px));border-radius:0}.mapbox::after{height:70px}.mlegend{top:0;bottom:auto;left:0;right:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:10px 14px 18px;font-size:.6875rem;pointer-events:auto;background:linear-gradient(hsl(var(--hue) 16% 6%/.92) 60%,transparent)}.mlegend::-webkit-scrollbar{display:none}.mhint{display:none}}
+
 /* library */
 .lib{max-width:1180px;margin:0 auto;padding:12px max(4vw,16px) 80px}
 .lhead{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap;margin:12px 0 4px}
@@ -444,6 +492,7 @@ dialog.closing::backdrop{opacity:0}
       <div class="seg" role="group" aria-label="View">
         <button type="button" data-view="grid" aria-label="Covers" title="Covers"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M1.5 1.5h5.5v5.5H1.5zM9 1.5h5.5v5.5H9zM1.5 9h5.5v5.5H1.5zM9 9h5.5v5.5H9z"/></svg></button>
         <button type="button" data-view="shelf" aria-label="Shelf" title="Shelf"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M1.5 2h2.2v11H1.5zM4.6 2h2.2v11H4.6zM7.7 3h2.2v10H7.7zM11 2.4l2.1-.6 2.4 10.6-2.1.5zM.5 14h15v1.4H.5z"/></svg></button>
+        <button type="button" data-view="map" aria-label="Map" title="Map"><svg viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.3" d="M4 4.5l7 2M4 4.5l1.5 7M11 6.5l-5.5 5M11 6.5l2 5"/><circle cx="4" cy="4.5" r="2.1" fill="currentColor"/><circle cx="11" cy="6.5" r="2.4" fill="currentColor"/><circle cx="5.5" cy="11.5" r="1.8" fill="currentColor"/><circle cx="13" cy="11.8" r="1.4" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="1.4 1.2"/></svg></button>
         <button type="button" data-view="list" aria-label="List" title="List"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M1.5 2.5h2v2h-2zM5.5 2.8h9v1.4h-9zM1.5 7h2v2h-2zM5.5 7.3h9v1.4h-9zM1.5 11.5h2v2h-2zM5.5 11.8h9v1.4h-9z"/></svg></button>
       </div>
     </div>
@@ -618,7 +667,7 @@ function filtered(){
   const q=$('#q').value.trim().toLowerCase();
   return albums.filter(a=>!q||[a.title,a.artist,a.year,a.genre,...a.listens.map(l=>l.notes)].join(' ').toLowerCase().includes(q));
 }
-let view=['grid','shelf','list'].includes(store.get('ftb-view'))?store.get('ftb-view'):'grid';
+let view=['grid','shelf','list','map'].includes(store.get('ftb-view'))?store.get('ftb-view'):'grid';
 let group=store.get('ftb-group')||'month';
 const sortName=x=>String(x||'').normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/^the\s+/,'').replace(/[^a-z0-9 ]/g,'').trim();
 const byArtist=(x,y)=>sortName(x.artist).localeCompare(sortName(y.artist))||(x.year||'').localeCompare(y.year||'');
@@ -669,6 +718,8 @@ function renderList(animate){
   const yr=String(new Date().getFullYear()),n=albums.reduce((t,a)=>t+a.listens.filter(l=>l.date.startsWith(yr)).length,0);
   $('#count').textContent=albums.length?`${albums.length} album${albums.length===1?'':'s'} · ${n} listen${n===1?'':'s'} this year`:'';
   jumpObs?.disconnect();
+  $('#group').disabled=view==='map';
+  if(view==='map'){jump.hidden=true;renderMap(el,animate);return}
   if(!v.length){el.innerHTML=albums.length?`<p class="none">Nothing matches “${esc($('#q').value.trim())}”.</p>`:'';jump.hidden=true;return}
   const gs=groupsOf(v);
   if(view==='shelf'){
@@ -1137,6 +1188,194 @@ document.addEventListener('click',e=>{
   if(t.closest('[data-diglog]')&&preview){const p=preview;openSheet('new',{pick:{source:'deezer',source_id:String(p.dz_id),title:p.title,artist:p.artist,year:p.year,track_count:p.tracks.length||null,thumb:p.thumb}});return}
   if(t.closest('[data-dignot]')){digNot();return}
 });
+
+
+/* ---------- map: artists as a chart; links pull, everything repels, genres gather into regions ---------- */
+const PALETTE=['#ff8a5c','#5ac8fa','#ffd60a','#bf8cff','#30d158','#ff6482','#64d2ff','#d4a373','#ff9f0a','#66d4cf','#a2845e','#e5e5ea'];
+let mapData=null,mapSig='',M=null;
+const sig=()=>albums.map(a=>a.id+':'+a.listens.length).join(',');
+async function renderMap(el,animate){
+  if(M&&el.contains(M.box)&&mapSig===sig()){mapFilter();return}
+  el.innerHTML=`<div class="mapbox" id="mapbox"><div class="mload">Drawing your map…</div></div>`;
+  if(mapSig!==sig()||!mapData){
+    try{mapData=await api('/api/map');mapSig=sig()}catch(e){$('#mapbox').innerHTML=`<div class="mload">${esc(e.message)}</div>`;return}
+    if(view!=='map')return;
+  }
+  drawMap($('#mapbox'));
+  if(animate&&!reduced.matches)anim($('#mapbox'),[{opacity:0},{opacity:1}],{response:.5});
+}
+function layout(nodes,edges){
+  const genres=[...new Set(nodes.filter(n=>n.kind==='lib').map(n=>n.genre||'Other'))];
+  const counts=Object.fromEntries(genres.map(g=>[g,nodes.filter(n=>(n.genre||'Other')===g&&n.kind==='lib').length]));
+  genres.sort((a,b)=>counts[b]-counts[a]);
+  const R=220,anchor={};
+  genres.forEach((g,i)=>{const t=i/genres.length*Math.PI*2-Math.PI/2,r=i===0?0:R;anchor[g]={x:Math.cos(t)*r,y:Math.sin(t)*r}});
+  let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647-.5;
+  const byId={};nodes.forEach(n=>byId[n.id]=n);
+  for(const n of nodes){
+    if(n.kind==='lib'){const a=anchor[n.genre||'Other'];n.x=a.x+rnd()*80;n.y=a.y+rnd()*80;n.r=16+Math.sqrt(n.albums.length)*7}
+    else n.r=11+Math.min(n.links.length,6)*1.6;
+    n.vx=n.vy=0;n.lw=n.name.length*6.6+6;
+  }
+  for(const n of nodes)if(n.kind==='far'){const ls=n.links.map(l=>byId[l]).filter(Boolean);n.x=ls.reduce((t,l)=>t+l.x,0)/ls.length+rnd()*80;n.y=ls.reduce((t,l)=>t+l.y,0)/ls.length+rnd()*80}
+  const E=edges.map(e=>({s:byId[e.a],t:byId[e.b],kind:e.kind})).filter(e=>e.s&&e.t);
+  const step=alpha=>{
+    for(let i=0;i<nodes.length;i++){const a=nodes[i];
+      for(let j=i+1;j<nodes.length;j++){const b=nodes[j];let dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy||1,d=Math.sqrt(d2);
+        // keep discs and their names apart: a wider gap sideways, where the names run
+        const min=Math.max(a.r+b.r+16,Math.abs(dy)<a.r+b.r+18?(a.lw+b.lw)/2+6:0);let f=d<420?1100*alpha/d2:0;if(d<min)f+=(min-d)/d*.5;
+        dx*=f;dy*=f;if(!a.fixed){a.vx-=dx;a.vy-=dy}if(!b.fixed){b.vx+=dx;b.vy+=dy}}}
+    for(const e of E){const L=e.kind==='lib'?95:e.kind==='kin'?130:105,k=e.kind==='lib'?.06:e.kind==='kin'?.025:.04;
+      const dx=e.t.x-e.s.x,dy=e.t.y-e.s.y,d=Math.hypot(dx,dy)||1,f=(d-L)/d*k*alpha*2;
+      if(!e.s.fixed){e.s.vx+=dx*f;e.s.vy+=dy*f}if(!e.t.fixed){e.t.vx-=dx*f;e.t.vy-=dy*f}}
+    const cen={};for(const n of nodes)if(n.kind==='lib'){const g=n.genre||'Other';(cen[g]??={x:0,y:0,n:0});cen[g].x+=n.x;cen[g].y+=n.y;cen[g].n++}
+    for(const n of nodes){if(n.fixed)continue;
+      if(n.kind==='lib'){const c=cen[n.genre||'Other'];n.vx+=(c.x/c.n-n.x)*.07*alpha;n.vy+=(c.y/c.n-n.y)*.07*alpha}
+      n.vx-=n.x*.02*alpha;n.vy-=n.y*.02*alpha;
+      n.vx*=.6;n.vy*=.6;n.x+=n.vx;n.y+=n.vy}
+  };
+  for(let i=0,a=1;i<500;i++,a*=.993)step(Math.max(a,.03));
+  const color={};genres.forEach((g,i)=>color[g]=PALETTE[i%PALETTE.length]);
+  return {genres,color,edges:E,step};
+}
+function drawMap(box){
+  const {nodes,edges}=mapData,q=$('#q').value.trim().toLowerCase();
+  if(!nodes.length){box.innerHTML='<div class="mload">Log a few albums and your map will appear here.</div>';return}
+  nodes.forEach(n=>{n.fixed=false});
+  const L=layout(nodes,edges),byId={};nodes.forEach(n=>byId[n.id]=n);
+  const coverOf=n=>{const as=n.albums.map(byIdAlbum).filter(Boolean).sort((a,b)=>lastHeard(b).localeCompare(lastHeard(a)));return as[0]?safe(as[0].thumb||as[0].cover):''};
+  box.innerHTML=`<svg id="msvg" role="img" aria-label="Map of the artists in your library"><defs><clipPath id="cc" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath></defs><g id="world"><g id="regions"></g><g id="edges"></g><g id="nodes"></g></g></svg>
+    <p class="mhint">${matchMedia('(hover: none)').matches?'Pinch to zoom · tap an artist':'Drag to move · pinch or ⌘ scroll to zoom · click an artist'}</p>
+    <div class="mlegend">${L.genres.slice(0,8).map(g=>`<span><i style="--c:${L.color[g]}"></i>${esc(g)}</span>`).join('')}${nodes.some(n=>n.kind==='far')?'<span><i class="u"></i>Unexplored</span>':''}</div>
+    <div class="mtools"><button class="btn" type="button" data-mz="1" aria-label="Zoom in">+</button><button class="btn" type="button" data-mz="-1" aria-label="Zoom out">−</button><button class="btn" type="button" data-mz="0" aria-label="Fit the map"><svg viewBox="0 0 16 16" style="width:14px;height:14px"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"/></svg></button></div>
+    <div class="mpop" id="mpop" hidden></div>`;
+  const svg=box.querySelector('svg'),world=svg.querySelector('#world');
+  svg.querySelector('#edges').innerHTML=L.edges.map((e,i)=>`<line class="edge ${e.kind}" data-e="${i}"/>`).join('');
+  svg.querySelector('#nodes').innerHTML=nodes.map((n,i)=>{
+    const img=n.kind==='lib'?coverOf(n):safe(n.picture),c=n.kind==='lib'?L.color[n.genre||'Other']:'';
+    return `<g class="node ${n.kind}" data-n="${i}">${img?`<image href="${esc(img)}" x="${-n.r}" y="${-n.r}" width="${2*n.r}" height="${2*n.r}" clip-path="url(#cc)" preserveAspectRatio="xMidYMid slice"/>`:`<circle r="${n.r}" fill="hsl(${hash(n.name)%360} 30% 30%)"/>`}<circle class="ring" r="${n.r+1.5}" style="stroke:${c||''}"/><text y="${n.r+15}">${esc(n.name)}</text></g>`}).join('');
+  const lines=[...svg.querySelectorAll('.edge')],gs=[...svg.querySelectorAll('.node')];
+  const place=()=>{
+    L.edges.forEach((e,i)=>{const l=lines[i];l.setAttribute('x1',e.s.x);l.setAttribute('y1',e.s.y);l.setAttribute('x2',e.t.x);l.setAttribute('y2',e.t.y)});
+    nodes.forEach((n,i)=>gs[i].setAttribute('transform',`translate(${n.x.toFixed(1)},${n.y.toFixed(1)})`));
+  };
+  const regions=()=>{   // faint region names at the centre of each genre with two or more artists
+    svg.querySelector('#regions').innerHTML=L.genres.map(g=>{const ns=nodes.filter(n=>n.kind==='lib'&&(n.genre||'Other')===g);if(ns.length<2)return '';
+      const x=ns.reduce((t,n)=>t+n.x,0)/ns.length,y=Math.min(...ns.map(n=>n.y-n.r))-26;
+      return `<text class="region" x="${x}" y="${y}" fill="${L.color[g]}">${esc(g.replace(/\/.*/,''))}</text>`}).join('');
+  };
+  place();regions();
+  // view transform
+  const T={k:1,x:0,y:0};
+  let cullQ=0;
+  const apply=()=>{world.setAttribute('transform',`translate(${T.x},${T.y}) scale(${T.k})`);svg.style.setProperty('--k',T.k);if(!cullQ)cullQ=requestAnimationFrame(()=>{cullQ=0;cull()})};
+  // names by importance; any that would collide with another name or a cover wait for a closer zoom
+  const prio=nodes.map((n,i)=>i).sort((a,b)=>{const A=nodes[a],B=nodes[b];return (B.kind==='lib')-(A.kind==='lib')||(B.albums?.length||B.links?.length||0)-(A.albums?.length||A.links?.length||0)});
+  const texts=gs.map(g=>g.querySelector('text'));
+  const cull=()=>{
+    const k=T.k,hot=box.classList.contains('focus'),taken=[];
+    const sx=n=>n.x*k+T.x,sy=n=>n.y*k+T.y;
+    for(const n of nodes){const r=n.r*k;taken.push([sx(n)-r,sy(n)-r,sx(n)+r,sy(n)+r])}
+    const order=hot?[...prio].sort((a,b)=>gs[b].classList.contains('hi')-gs[a].classList.contains('hi')):prio;
+    for(const i of order){const n=nodes[i],w=n.name.length*6.6+6,x=sx(n),y=sy(n)+n.r*k+3,bx=[x-w/2,y,x+w/2,y+15];
+      const lit=hot&&gs[i].classList.contains('hi');
+      const hit=taken.some(t=>t[0]<bx[2]&&bx[0]<t[2]&&t[1]<bx[3]&&bx[1]<t[3]);
+      const show=lit||!hit;texts[i].style.display=show?'':'none';if(show)taken.push(bx)}
+  };
+  const fit=(animate)=>{
+    const W=box.clientWidth,H=box.clientHeight,pad=60;
+    const xs=nodes.map(n=>n.x),ys=nodes.map(n=>n.y),x0=Math.min(...xs)-pad,x1=Math.max(...xs)+pad,y0=Math.min(...ys)-pad,y1=Math.max(...ys)+pad+20;
+    let k=Math.min(W/(x1-x0),(H-40)/(y1-y0),1.4),cx=(x0+x1)/2,cy=(y0+y1)/2;
+    if(!animate&&k<.62){   // first view: readable, centred on where most of your artists are
+      const ls=nodes.filter(n=>n.kind==='lib'),wt=ls.map(n=>n.albums.length);const tw=wt.reduce((a,b)=>a+b,0);
+      k=.62;cx=ls.reduce((t,n,i)=>t+n.x*wt[i],0)/tw;cy=ls.reduce((t,n,i)=>t+n.y*wt[i],0)/tw}
+    tween({k,x:W/2-cx*k,y:(H-30)/2-cy*k},animate?380:0);
+  };
+  let tw=null;
+  const tween=(to,ms)=>{cancelAnimationFrame(tw);if(!ms||reduced.matches){Object.assign(T,to);apply();return}
+    const from={...T},t0=performance.now(),ease=t=>1-Math.pow(1-t,3);
+    const f=now=>{const t=Math.min(1,(now-t0)/ms),e=ease(t);T.k=from.k+(to.k-from.k)*e;T.x=from.x+(to.x-from.x)*e;T.y=from.y+(to.y-from.y)*e;apply();if(t<1)tw=requestAnimationFrame(f)};tw=requestAnimationFrame(f)};
+  const zoomAt=(f,cx,cy,ms=0)=>{const k=Math.max(.25,Math.min(4,T.k*f)),r=k/T.k;tween({k,x:cx-(cx-T.x)*r,y:cy-(cy-T.y)*r},ms)};
+  fit(false);
+  // live physics while a node is dragged, then let it settle
+  let raf=null,alpha=0;
+  const run=()=>{cancelAnimationFrame(raf);const loop=()=>{L.step(Math.max(alpha,.02));alpha*=.96;place();if(alpha>.02||nodes.some(n=>n.fixed))raf=requestAnimationFrame(loop);else regions()};raf=requestAnimationFrame(loop)};
+  // pointers: pan, pinch, node drag, tap
+  const pts=new Map();let mode=null,start=null,dragN=null,moved=0;
+  const local=e=>{const r=svg.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}};
+  svg.addEventListener('pointerdown',e=>{
+    if(e.button>0)return;svg.setPointerCapture(e.pointerId);pts.set(e.pointerId,local(e));moved=0;
+    const g=e.target.closest('.node');
+    if(pts.size===2){mode='pinch';const [a,b]=[...pts.values()];start={d:Math.hypot(a.x-b.x,a.y-b.y),k:T.k,x:T.x,y:T.y,c:{x:(a.x+b.x)/2,y:(a.y+b.y)/2}};if(dragN){dragN.fixed=false;dragN=null}return}
+    if(g){mode='node';dragN=nodes[+g.dataset.n];start=local(e)}else{mode='pan';start={...local(e),tx:T.x,ty:T.y}}
+    svg.classList.add('grabbing');
+  });
+  svg.addEventListener('pointermove',e=>{
+    if(!pts.has(e.pointerId))return;const p=local(e);pts.set(e.pointerId,p);
+    if(mode==='pinch'&&pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y),c={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+      const k=Math.max(.25,Math.min(4,start.k*d/start.d)),r=k/start.k;T.k=k;T.x=c.x-(start.c.x-start.x)*r;T.y=c.y-(start.c.y-start.y)*r;apply();moved=99;return}
+    const dx=p.x-start.x,dy=p.y-start.y;moved=Math.max(moved,Math.hypot(dx,dy));
+    if(mode==='pan'&&moved>3){T.x=start.tx+dx;T.y=start.ty+dy;apply()}
+    if(mode==='node'&&dragN&&moved>4){dragN.fixed=true;dragN.x=(p.x-T.x)/T.k;dragN.y=(p.y-T.y)/T.k;alpha=Math.max(alpha,.35);if(!raf||alpha<=.36)run()}
+  });
+  const up=e=>{
+    if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);svg.classList.remove('grabbing');
+    if(mode==='node'&&dragN){if(moved<=4)openNode(dragN);dragN.fixed=false;dragN=null;alpha=.3;run()}
+    else if(mode==='pan'&&moved<=3)closeNode();
+    if(!pts.size)mode=null;
+  };
+  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  svg.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();const p=local(e);zoomAt(Math.exp(-e.deltaY*.01),p.x,p.y)},{passive:false});
+  box.querySelectorAll('[data-mz]').forEach(b=>b.addEventListener('click',()=>{const z=+b.dataset.mz;if(!z)return fit(true);zoomAt(z>0?1.35:1/1.35,box.clientWidth/2,box.clientHeight/2,220)}));
+  // hover: light up a node's neighbourhood
+  const focus=n=>{box.classList.toggle('focus',!!n);if(!n){cull();return}const near=new Set([n.id]);
+    L.edges.forEach((e,i)=>{const on=e.s===n||e.t===n;lines[i].classList.toggle('hi',on);if(on){near.add(e.s.id);near.add(e.t.id)}});
+    nodes.forEach((m,i)=>gs[i].classList.toggle('hi',near.has(m.id)));cull()};
+  svg.addEventListener('pointerover',e=>{if(mode||!matchMedia('(hover: hover)').matches)return;const g=e.target.closest('.node');focus(g?nodes[+g.dataset.n]:sel)});
+  let sel=null;
+  function openNode(n){
+    sel=n;focus(n);gs.forEach((g,i)=>g.classList.toggle('sel',nodes[i]===n));
+    const pop=box.querySelector('#mpop'),W=box.clientWidth,H=box.clientHeight,sx=n.x*T.k+T.x,sy=n.y*T.k+T.y;
+    if(n.kind==='lib'){
+      const as=n.albums.map(byIdAlbum).filter(Boolean).sort((a,b)=>lastHeard(b).localeCompare(lastHeard(a)));
+      pop.innerHTML=`<button class="btn x" type="button" data-mclose aria-label="Close"><svg><use href="#i-x"/></svg></button><h5>${esc(n.name)}</h5><p class="sub">${esc(n.genre||'')}${n.genre?' · ':''}${as.length} album${as.length===1?'':'s'} in your library</p>
+        ${as.map(a=>`<button class="alb" type="button" data-malb="${a.id}"><span class="cv">${art(a)}</span><span><b>${esc(a.title)}</b><span>${esc(a.year)}${a.year?' · ':''}Put it on the stage</span></span></button>`).join('')}`;
+    }else{
+      const near=n.links.map(l=>byId[l]?.name).filter(Boolean);
+      pop.innerHTML=`<button class="btn x" type="button" data-mclose aria-label="Close"><svg><use href="#i-x"/></svg></button>${safe(n.picture)?`<span class="ph"><img src="${esc(n.picture)}" alt=""></span>`:''}<h5>${esc(n.name)}</h5>
+        <p class="sub">Unexplored · related to ${near.length===1?esc(near[0]):`${near.length} of your artists`}</p>
+        ${near.length>1?`<p class="sub" style="color:rgb(245 245 247/.75);margin-top:6px">${near.slice(0,5).map(esc).join(', ')}${near.length>5?'…':''}</p>`:''}
+        <div class="acts"><button class="btn pri" type="button" data-mfar="${n.dz_id}">Put an album on the stage</button></div>`;
+      pop.dataset.near=JSON.stringify(near);
+    }
+    pop.hidden=false;
+    const pw=pop.offsetWidth,ph=pop.offsetHeight;
+    pop.style.left=Math.max(12,Math.min(W-pw-12,sx+n.r*T.k+12))+'px';
+    pop.style.top=Math.max(12,Math.min(H-ph-12,sy-ph/2))+'px';
+    anim(pop,[{opacity:0,transform:'scale(.96)'},{opacity:1,transform:'none'}],{response:.3});
+  }
+  function closeNode(){sel=null;focus(null);gs.forEach(g=>g.classList.remove('sel'));box.querySelector('#mpop').hidden=true}
+  box.querySelector('#mpop').addEventListener('click',async e=>{
+    if(e.target.closest('[data-mclose]'))return closeNode();
+    const a=e.target.closest('[data-malb]');if(a){closeNode();spotlight(+a.dataset.malb);return}
+    const f=e.target.closest('[data-mfar]');
+    if(f){f.disabled=true;f.textContent='Finding their best-loved album…';
+      try{const card=await api(`/api/map/artist/${f.dataset.mfar}`,{method:'POST',body:JSON.stringify({near:JSON.parse(box.querySelector('#mpop').dataset.near||'[]')})});closeNode();stageSuggestion(card)}
+      catch(err){f.disabled=false;f.textContent='Put an album on the stage';toast(err.message)}}
+  });
+  M={box,nodes,gs,lines,edges:L.edges,focus,cull};
+  mapFilter();
+  new ResizeObserver(()=>fit(false)).observe(box);
+}
+const byIdAlbum=id=>albums.find(a=>a.id===id);
+function mapFilter(){   // search on the map: matching artists stay lit
+  if(!M)return;const q=$('#q').value.trim().toLowerCase();
+  if(!q){M.box.classList.remove('focus');M.gs.forEach(g=>g.classList.remove('hi'));M.lines.forEach(l=>l.classList.remove('hi'));M.cull();return}
+  M.box.classList.add('focus');M.lines.forEach(l=>l.classList.remove('hi'));
+  M.nodes.forEach((n,i)=>{const albs=(n.albums||[]).map(byIdAlbum).filter(Boolean);
+    M.gs[i].classList.toggle('hi',[n.name,n.genre,...albs.flatMap(a=>[a.title,a.year,a.genre])].join(' ').toLowerCase().includes(q))});
+  M.cull();
+}
 
 /* ---------- bar frosts once content scrolls under it ---------- */
 const bar=$('#bar');const onScroll=()=>bar.classList.toggle('scrolled',scrollY>6);addEventListener('scroll',onScroll,{passive:true});onScroll();

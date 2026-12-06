@@ -782,6 +782,34 @@ def api_dig_album(dz_id):
                    runtime_ms=a["runtime_ms"], cover=a["art"], thumb=a["thumb"])
 
 
+@app.get("/api/map")
+@view_required
+def api_map():
+    d = db()
+    rows = d.execute("""SELECT a.id, a.artist, a.genre, MAX(l.date) AS last FROM albums a JOIN listens l ON l.album_id=a.id
+                        WHERE l.deleted IS NULL GROUP BY a.id""").fetchall()
+    lib = [{"album_id": r["id"], "artist": r["artist"], "genre": r["genre"] or "", "last": r["last"]} for r in rows]
+    try:
+        m = DIG.build_map(lib, frontier_max=26 if is_owner() else 0)
+    except Exception as e:
+        app.logger.warning("map: %s", e)
+        return jsonify(error="Couldn't draw the map right now."), 502
+    return jsonify(m)
+
+
+@app.post("/api/map/artist/<int:dz_id>")
+@login_required
+def api_map_artist(dz_id):
+    near = (request.get_json(force=True) or {}).get("near") or []
+    try:
+        c = DIG.map_card(dz_id, [str(n)[:80] for n in near][:3])
+    except Exception:
+        c = None
+    if not c:
+        return jsonify(error="No album to suggest for that artist."), 404
+    return jsonify(c)
+
+
 @app.get("/covers/<path:name>")
 @view_required
 def cover(name):

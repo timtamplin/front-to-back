@@ -25,6 +25,15 @@ cover into `data/covers/`, then serves both itself.
 stored (`dig_batch`) and served instantly; *Dig again* builds a new one (~10s, Deezer responses cached a
 week). Dismissed and already-logged albums never come back. Owner only; visitors don't see it.
 
+## Map
+
+A fourth library view. Library artists are nodes (cover of your latest album, size by albums logged,
+ring colour by genre); they're linked when Deezer lists one as related to the other, and more faintly
+("kin") when they share two or more related artists. Genres gather into labelled regions. Dashed grey
+nodes are unexplored artists related to yours, ranked by how many of your artists they touch (owner
+only). Layout is a small force simulation in the page; names are shown by importance and hidden when
+they'd collide, until you zoom. `/api/map` builds the graph from cached Deezer data (fast once warm).
+
 ## Sharing
 
 The root URL is a read-only public view while sharing is on (default). Settings live in the `settings`

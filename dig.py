@@ -248,3 +248,94 @@ class Dig:
                 "year": (a.get("release_date") or "")[:4], "genre": genre, "tracks": tracks,
                 "runtime_ms": (a.get("duration") or 0) * 1000,
                 "art": a.get("cover_xl") or a.get("cover_big") or "", "thumb": a.get("cover_medium") or ""}
+
+
+# ---------- the map: your artists, how they connect, and the unexplored edge ----------
+def lead_artist(name):
+    return re.split(r",| & | feat\.? | ft\.? | x | with ", name or "", flags=re.I)[0].strip()
+
+
+def build_map(self, library, frontier_max=26):
+    """library: [{'album_id','artist','genre','last'}]. Returns nodes and edges.
+    Library artists are linked when Deezer lists one as related to the other. Frontier artists are
+    related to yours but absent from the library; the more of your artists they touch, the better."""
+    artists = {}
+    for a in library:
+        name = lead_artist(a["artist"])
+        k = " ".join(tokens(name))
+        if not k:
+            continue
+        e = artists.setdefault(k, {"name": name, "albums": [], "genres": {}, "last": ""})
+        e["albums"].append(a["album_id"])
+        if a.get("genre"):
+            e["genres"][a["genre"]] = e["genres"].get(a["genre"], 0) + 1
+        e["last"] = max(e["last"], a.get("last") or "")
+    ids, rel = {}, {}
+    for k, e in artists.items():
+        try:
+            i = self.artist_id(e["name"])
+            if i:
+                ids[k] = i
+                rel[k] = self.related(i)
+        except (requests.RequestException, ValueError):
+            continue
+    by_id = {i: k for k, i in ids.items()}
+    lib_names = set(artists)
+    edges, seen = [], set()
+    frontier = {}
+    with self._c() as c:
+        dismissed_artists = {r[0].split("|", 1)[1] for r in c.execute("SELECT k FROM dig_dismissed") if "|" in r[0]}
+    for k, rs in rel.items():
+        for rank, r in enumerate(rs):
+            other = by_id.get(r["id"]) or (" ".join(tokens(r["name"])) if " ".join(tokens(r["name"])) in lib_names else None)
+            if other and other != k:
+                pair = tuple(sorted((k, other)))
+                if pair not in seen:
+                    seen.add(pair)
+                    edges.append({"a": "a:" + pair[0], "b": "a:" + pair[1], "kind": "lib"})
+                continue
+            fk = " ".join(tokens(r["name"]))
+            if not other and fk not in lib_names and fk not in dismissed_artists:
+                f = frontier.setdefault(r["id"], {"name": r["name"], "dz_id": r["id"], "links": {}, "score": 0,
+                                                 "picture": r.get("picture_medium") or ""})
+                f["links"][k] = rank
+                f["score"] += 1 + (25 - rank) / 25   # touching more of your artists matters most; closeness breaks ties
+    # kin: two of your artists that share at least two related artists, even if neither lists the other
+    rel_sets = {k: {r["id"] for r in rs} for k, rs in rel.items()}
+    ks = list(rel_sets)
+    for i, x in enumerate(ks):
+        for y in ks[i + 1:]:
+            pair = tuple(sorted((x, y)))
+            if pair not in seen and len(rel_sets[x] & rel_sets[y]) >= 2:
+                seen.add(pair)
+                edges.append({"a": "a:" + pair[0], "b": "a:" + pair[1], "kind": "kin"})
+    front = sorted(frontier.values(), key=lambda f: (-len(f["links"]), -f["score"]))[:frontier_max]
+    nodes = [{"id": "a:" + k, "kind": "lib", "name": e["name"], "albums": e["albums"],
+              "genre": max(e["genres"], key=e["genres"].get) if e["genres"] else "", "last": e["last"]}
+             for k, e in artists.items()]
+    for f in front:
+        nodes.append({"id": f"f:{f['dz_id']}", "kind": "far", "name": f["name"], "dz_id": f["dz_id"],
+                      "picture": f["picture"], "links": ["a:" + k for k in f["links"]]})
+        for k in f["links"]:
+            edges.append({"a": "a:" + k, "b": f"f:{f['dz_id']}", "kind": "far"})
+    return {"nodes": nodes, "edges": edges}
+
+
+def map_card(self, dz_id, near):
+    """The album to put on the stage for an unexplored artist."""
+    a = self.get(f"/artist/{dz_id}")
+    alb = self.landmark(dz_id)
+    if not alb:
+        return None
+    name = a.get("name", "")
+    near = [n for n in near if n][:3]
+    reason = ("Sits between " + " and ".join([", ".join(near[:-1]), near[-1]] if len(near) > 1 else near)
+              + " on your map") if near else "On the edge of your map"
+    return {"lane": "map", "lane_label": "From the map", "reason": reason, "key": key_of(alb["title"], name),
+            "dz_id": alb["id"], "title": alb["title"], "artist": name, "year": (alb.get("release_date") or "")[:4],
+            "cover": alb.get("cover_xl") or alb.get("cover_big") or "", "thumb": alb.get("cover_medium") or ""}
+
+
+Dig.build_map = build_map
+Dig.map_card = map_card
+LANES_ALL = dict(LANES, map="From the map")
