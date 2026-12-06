@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Front to Back</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:grid;place-items:center;background:radial-gradient(90% 70% at 50% 0%,#2a2033,#120e15 70%);color:#f2eee8;font:16px/1.5 "Instrument Sans",system-ui,sans-serif;padding:16px}
+form{display:grid;gap:14px;width:min(340px,100%);text-align:center}
+h1{font:400 44px/1.05 "Instrument Serif",serif;margin:0 0 6px}
+input,button{font:inherit;min-height:46px;border-radius:23px;padding:0 18px}
+input{background:#1c1621;border:1px solid #3a3042;color:inherit;font-size:16px}
+button{background:#f2eee8;color:#16121a;border:0;font-weight:600;cursor:pointer}
+input:focus-visible,button:focus-visible{outline:2px solid #ff5a36;outline-offset:2px}
+p{color:#ff8a6e;margin:0;min-height:1.5em;font-size:14px}
+</style>
+</head>
+<body>
+<form method="post" action="/login">
+  <h1>Front to Back</h1>
+  <input id="password" name="password" type="password" placeholder="Password" aria-label="Password" autofocus autocomplete="current-password">
+  <button type="submit">Come in</button>
+  <p id="msg"></p>
+</form>
+<script>if(location.search.includes('bad'))document.getElementById('msg').textContent='That password didn’t work.'</script>
+</body>
+</html>
