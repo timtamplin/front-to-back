@@ -119,6 +119,9 @@ select.sort option{background:#222}
 .pedestal{position:relative;z-index:0;justify-self:center;display:grid;justify-items:center;width:min(100%,clamp(240px,32vw,400px))}
 .scover{width:100%;aspect-ratio:1;padding:0;border:0;border-radius:4px;overflow:hidden;cursor:pointer;background:var(--wall);position:relative;z-index:1;box-shadow:0 0 0 .5px rgb(255 255 255/.07),0 2px 4px rgb(0 0 0/.3),0 28px 44px -20px rgb(0 0 0/.8);transition:transform .3s cubic-bezier(.3,.7,.4,1),box-shadow .3s}
 .scover:hover{transform:translateY(-4px)}
+.scover{touch-action:pan-y}
+.peek{position:absolute;inset:0;z-index:1;border-radius:4px;overflow:hidden;pointer-events:none;box-shadow:0 0 0 .5px rgb(255 255 255/.07),0 28px 44px -20px rgb(0 0 0/.8);background:var(--wall);will-change:transform}
+.peek img,.peek .gen{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .scover:active{transform:translateY(-2px) scale(.985)}
 .scover img,.tile .cv img,.face img{width:100%;height:100%;object-fit:cover}
 .scover img,.front img{position:absolute;inset:0}
@@ -548,7 +551,7 @@ function renderStage(fresh){
   sin.innerHTML=`<div class="pedestal">
       <div class="lit"><i class="haze"></i><i class="wash" id="wash"></i><i class="floor"></i><i class="contact"></i>
         <button class="scover" id="scover" type="button" aria-label="Turn over ${esc(a.title)}">${under(a)}${art(a,true)}</button></div>
-      <p class="turn"><svg><use href="#i-turn"/></svg>${matchMedia('(hover: none)').matches?'Tap':'Click'} the sleeve to turn it over</p>
+      <p class="turn"><svg><use href="#i-turn"/></svg>${matchMedia('(hover: none)').matches?'Tap to turn it over · swipe for the next':'Click the sleeve to turn it over'}</p>
     </div>
     <div class="liner" id="liner">
       <p class="heard">Heard through ${esc(fmt(l.date,true))}${n>1?` · ${n} times`:''}</p>
@@ -579,9 +582,9 @@ function groupsOf(v){
   const G=new Map(),add=(key,label,short,item)=>{if(!G.has(key))G.set(key,{key,label,short,items:[]});G.get(key).items.push(item)};
   if(group==='month'){
     const m={};
-    for(const a of v)for(const l of a.listens){const k=l.date.slice(0,7);(m[k]??={})[a.id]??={a,last:l.date,n:0};const e=m[k][a.id];e.n++;if(l.date>e.last)e.last=l.date}
+    for(const a of v)for(const l of a.listens){const k=l.date.slice(0,7);(m[k]??={})[a.id]??={a,last:l.date,lid:l.id,n:0};const e=m[k][a.id];e.n++;if(l.date>e.last)e.last=l.date;if(l.id>e.lid)e.lid=l.id}
     for(const k of Object.keys(m).sort().reverse()){const [y,mo]=k.split('-');
-      for(const e of Object.values(m[k]).sort((x,y2)=>y2.last.localeCompare(x.last)))add(k,`${MON[mo-1]} ${y}`,`${MON[mo-1].slice(0,3)} ${y.slice(2)}`,{a:e.a,sub:e.n>1?`${e.a.artist} · ×${e.n}`:e.a.artist})}
+      for(const e of Object.values(m[k]).sort((x,y2)=>y2.last.localeCompare(x.last)||y2.lid-x.lid))add(k,`${MON[mo-1]} ${y}`,`${MON[mo-1].slice(0,3)} ${y.slice(2)}`,{a:e.a,sub:e.n>1?`${e.a.artist} · ×${e.n}`:e.a.artist})}
     return [...G.values()];
   }
   const keyed=v.map(a=>{let k,label;
@@ -859,7 +862,7 @@ $('#coverFile').addEventListener('change',async e=>{
 document.addEventListener('click',async e=>{
   const t=e.target;
   const tl=t.closest('[data-spot]');if(tl){spotlight(+tl.dataset.spot);return}
-  if(t.closest('#scover')||t.closest('[data-turn]')){if(spot!=null)openSleeve(spot);return}
+  if(t.closest('#scover')||t.closest('[data-turn]')){if(t.closest('#scover')&&Date.now()-swipedAt<450)return;if(spot!=null)openSleeve(spot);return}
   if(t.closest('[data-close]')||t===$('#scrim')){closeSleeve();return}
   if(t.closest('[data-add]')||t.closest('#addBtn')){openSheet('new');return}
   if(t.closest('[data-again]')){const a=byId(turned??spot);if(a)openSheet('again',{pick:pickFor(a),rating:a.rating});return}
@@ -954,6 +957,71 @@ document.addEventListener('click',async e=>{
   if(!$('#pop').hidden&&!t.closest('#pop'))closePop();
 });
 addEventListener('resize',closePop);
+
+
+/* ---------- swipe the stage (touch only): page through the library in its current order ---------- */
+let swipe=null,swipedAt=0,swipeBusy=false;
+const stageOrder=()=>[...new Set([...document.querySelectorAll('#list [data-spot]')].map(e=>+e.dataset.spot))];
+const rubber=(x,d,c=.55)=>(x*d*c)/(d+c*Math.abs(x));             // soft edge past the first/last album
+const project=v=>(v/1000)*.998/(1-.998);                           // where a flick would come to rest
+function peekEl(a){const el=document.createElement('div');el.className='peek';el.innerHTML=a.thumb||a.cover?`<img src="${esc(safe(a.thumb||a.cover))}" alt="">`:art(a,false);return el}
+function swipePaint(off){
+  const {sc,w,gap,peeks}=swipe,f=off/w;
+  sc.style.transform=`translateX(${off}px) rotate(${f*2.5}deg)`;
+  for(const p of peeks)p.el.style.transform=`translateX(${p.side*(w+gap)+off}px) rotate(${(f+p.side)*2.5}deg)`;
+  const ln=$('#liner');if(ln)ln.style.opacity=Math.max(0,1-Math.abs(f)*1.4);
+}
+$('#stage').addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'||swipeBusy||turned!=null)return;
+  const sc=e.target.closest('#scover');if(!sc)return;
+  const ids=stageOrder(),i=ids.indexOf(spot);
+  swipe={pid:e.pointerId,x0:e.clientX,y0:e.clientY,claimed:false,hist:[[e.timeStamp,e.clientX]],sc,w:sc.offsetWidth,gap:28,
+    next:i<0?ids[0]??null:ids[i+1]??null,prev:i<0?null:ids[i-1]??null,peeks:[],off:0};
+});
+addEventListener('pointermove',e=>{
+  if(!swipe||e.pointerId!==swipe.pid)return;
+  const dx=e.clientX-swipe.x0,dy=e.clientY-swipe.y0;
+  if(!swipe.claimed){
+    if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){swipe=null;return}   // it's a scroll
+    if(Math.abs(dx)<10||Math.abs(dx)<Math.abs(dy)*1.2)return;          // not decided yet
+    swipe.claimed=true;swipe.x0+=Math.sign(dx)*10;                      // start from here, no jump
+    try{swipe.sc.setPointerCapture(e.pointerId)}catch(_){}
+    swipe.sc.style.transition='none';
+    const lit=swipe.sc.parentElement;
+    for(const [id,side] of [[swipe.next,1],[swipe.prev,-1]]){const a=id!=null&&byId(id);if(a){const el=peekEl(a);lit.appendChild(el);swipe.peeks.push({el,side,id})}}
+  }
+  let off=e.clientX-swipe.x0;
+  if((off<0&&swipe.next==null)||(off>0&&swipe.prev==null))off=rubber(off,swipe.w);
+  swipe.off=off;swipe.hist.push([e.timeStamp,e.clientX]);if(swipe.hist.length>6)swipe.hist.shift();
+  swipePaint(off);
+});
+function swipeEnd(e){
+  if(!swipe||e.pointerId!==swipe.pid)return;
+  const sw=swipe;swipe=null;if(!sw.claimed)return;
+  swipedAt=Date.now();
+  const h=sw.hist,[t0,x0]=h[0],[t1,x1]=h[h.length-1],v=t1>t0?(x1-x0)/(t1-t0)*1000:0;   // px/s
+  const rest=sw.off+project(v),dir=rest<-sw.w/2&&sw.next!=null?1:rest>sw.w/2&&sw.prev!=null?-1:0;
+  const ln=$('#liner'),cur=sw.sc.style.transform,dist=sw.w+sw.gap;
+  swipeBusy=true;
+  if(!dir){   // not far enough, or nothing there: settle back
+    const an=[anim(sw.sc,[{transform:cur},{transform:'none'}],{response:.4,damping:.86})];
+    for(const p of sw.peeks)an.push(anim(p.el,[{transform:p.el.style.transform},{transform:`translateX(${p.side*dist}px) rotate(${p.side*2.5}deg)`}],{response:.4,damping:.86}));
+    if(ln)ln.animate([{opacity:ln.style.opacity},{opacity:1}],{duration:250,easing:'ease-out'});
+    Promise.all(an.map(a=>a.finished)).catch(()=>{}).then(()=>{sw.sc.style.transform='';sw.sc.style.transition='';an.forEach(a=>a.cancel());sw.peeks.forEach(p=>p.el.remove());if(ln)ln.style.opacity='';swipeBusy=false});
+    return;
+  }
+  const target=sw.peeks.find(p=>p.side===dir);
+  navigator.vibrate?.(6);
+  const an=[anim(sw.sc,[{transform:cur},{transform:`translateX(${-dir*dist}px) rotate(${-dir*2.5}deg)`}],{response:.36}),
+            anim(target.el,[{transform:target.el.style.transform},{transform:'none'}],{response:.36})];
+  for(const p of sw.peeks)if(p!==target)p.el.remove();
+  Promise.all(an.map(a=>a.finished)).catch(()=>{}).then(()=>{
+    spot=target.id;store.set('ftb-spot',spot);markTiles();
+    renderStage(true);swipeBusy=false;   // the peek is replaced by the real cover, already in place
+  });
+}
+addEventListener('pointerup',swipeEnd);
+addEventListener('pointercancel',swipeEnd);
 
 /* ---------- bar frosts once content scrolls under it ---------- */
 const bar=$('#bar');const onScroll=()=>bar.classList.toggle('scrolled',scrollY>6);addEventListener('scroll',onScroll,{passive:true});onScroll();
