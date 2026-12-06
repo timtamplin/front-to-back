@@ -11,10 +11,10 @@
 <style>
 /* VOICE  hushed and personal: a listening room at night
    IDEA   one record shown at a time under a single light; pick it up and it turns over to its back sleeve
-   PICTURE the spotlit cover on a plinth, the room tinted by the cover; the sleeve flips to show tracklist and your listens
+   PICTURE the cover lit like a gallery piece: wall wash, floor pool, contact shadow; room tinted by the cover; the sleeve flips to show tracklist and your listens
    COLOUR dark room tinted from the album, warm white light, accent drawn from the cover, vermilion "heard" mark
    TYPE   system font (SF on Apple, Inter elsewhere), optical sizes, tight tracking on large text
-   LAYOUT translucent bar; stage (cover under the beam | liner text); month-grouped grid. Phone: stacked, two-column grid */
+   LAYOUT translucent bar; stage (lit cover | liner text); month-grouped grid. Phone: stacked, two-column grid */
 :root{color-scheme:dark;--hue:285;--sat:22%;
   --room:hsl(var(--hue) var(--sat) 8%);--wall:hsl(var(--hue) calc(var(--sat) + 8%) 16%);
   --ink:#f5f5f7;--dim:#a1a1a6;--hair:rgb(255 255 255/.1);--fill:rgb(255 255 255/.07);
@@ -56,18 +56,23 @@ select.sort option{background:#222}
 
 /* the stage */
 .stage{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(110% 85% at 34% 0%,var(--wall),var(--room) 72%);transition:background 1s;padding:clamp(40px,7vw,88px) max(4vw,16px) clamp(40px,5vw,64px)}
-.beam{position:absolute;z-index:-1;left:30%;top:-12%;width:64%;height:124%;transform:translateX(-50%);background:linear-gradient(180deg,rgb(255 247 232/.22),rgb(255 247 232/.07) 68%,transparent);clip-path:polygon(45% 0,55% 0,92% 100%,8% 100%);filter:blur(12px);pointer-events:none}
-.pool{position:absolute;z-index:-1;left:30%;bottom:4%;width:min(54vw,600px);height:90px;transform:translateX(-50%);background:radial-gradient(closest-side,rgb(255 247 232/.16),transparent);pointer-events:none}
+.stage::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(130% 100% at 50% 40%,transparent 55%,rgb(0 0 0/.45))}
+/* light, all anchored to the cover so it follows it at every width; gradients only, no hard edges */
+.lit{position:relative;width:100%}
+.lit>i{position:absolute;left:50%;pointer-events:none;z-index:-1}
+.wash{top:46%;width:270%;height:240%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,hsl(var(--hue) 45% 78%/.17),hsl(var(--hue) 40% 60%/.07) 55%,transparent);transition:background 1s}
+.haze{bottom:50%;width:120%;height:140vh;transform:translateX(-50%);background:radial-gradient(50% 100% at 50% 100%,rgb(255 248 236/.075),transparent 75%)}
+.floor{top:100%;width:190%;height:110px;transform:translate(-50%,-38%);background:radial-gradient(closest-side,rgb(255 248 236/.11),hsl(var(--hue) 30% 60%/.04) 60%,transparent)}
+.contact{top:100%;width:96%;height:30px;transform:translate(-50%,-46%);background:radial-gradient(closest-side,rgb(0 0 0/.75),transparent);filter:blur(3px)}
+.scover::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(172deg,rgb(255 255 255/.13),rgb(255 255 255/0) 32%,rgb(0 0 0/0) 70%,rgb(0 0 0/.2));box-shadow:inset 0 1px 0 rgb(255 255 255/.14)}
 .sin{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
-.pedestal{justify-self:center;display:grid;justify-items:center;width:min(100%,clamp(240px,32vw,400px))}
-.scover{width:100%;aspect-ratio:1;padding:0;border:0;border-radius:4px;overflow:hidden;cursor:pointer;background:var(--wall);position:relative;z-index:1;box-shadow:0 0 0 .5px rgb(255 255 255/.08),0 30px 50px -18px rgb(0 0 0/.85);transition:transform .3s cubic-bezier(.3,.7,.4,1),box-shadow .3s}
+.pedestal{position:relative;z-index:0;justify-self:center;display:grid;justify-items:center;width:min(100%,clamp(240px,32vw,400px))}
+.scover{width:100%;aspect-ratio:1;padding:0;border:0;border-radius:4px;overflow:hidden;cursor:pointer;background:var(--wall);position:relative;z-index:1;box-shadow:0 0 0 .5px rgb(255 255 255/.07),0 2px 4px rgb(0 0 0/.3),0 28px 44px -20px rgb(0 0 0/.8);transition:transform .3s cubic-bezier(.3,.7,.4,1),box-shadow .3s}
 .scover:hover{transform:translateY(-4px)}
 .scover:active{transform:translateY(-2px) scale(.985)}
 .scover img,.tile .cv img,.face img{width:100%;height:100%;object-fit:cover}
 .scover img,.front img{position:absolute;inset:0}
-.plinth{width:112%;height:20px;margin-top:-1px;border-radius:2px;background:linear-gradient(180deg,hsl(var(--hue) 10% 26%),hsl(var(--hue) 14% 12%));box-shadow:0 22px 34px -12px rgb(0 0 0/.75);transition:background 1s}
-.plinth::after{content:"";display:block;height:1px;background:rgb(255 255 255/.16)}
-.turn{margin-top:18px;font-size:.8125rem;color:var(--dim);display:flex;align-items:center;gap:6px}
+.turn{margin-top:34px;font-size:.8125rem;color:var(--dim);display:flex;align-items:center;gap:6px}
 .turn svg{width:14px;height:14px}
 .liner{max-width:520px}
 .heard{display:inline-flex;align-items:center;gap:8px;font-size:.9375rem;color:var(--dim);font-weight:500;margin:0 0 10px}
@@ -106,7 +111,7 @@ select.sort option{background:#222}
 .flight{position:fixed;z-index:30;left:0;top:0;overflow:hidden;pointer-events:none;transform-origin:0 0;will-change:transform;border-radius:4px;box-shadow:0 24px 50px -12px rgb(0 0 0/.7)}
 .flight img,.flight .gen{width:100%;height:100%;object-fit:cover}
 
-/* the sleeve: lifted off the plinth and turned over */
+/* the sleeve: lifted off the wall and turned over */
 .ovl{position:fixed;inset:0;z-index:40}
 .scrim{position:absolute;inset:0;background:rgb(6 5 8/.62);-webkit-backdrop-filter:blur(14px) saturate(120%);backdrop-filter:blur(14px) saturate(120%)}
 .lift{position:absolute;left:0;top:0;transform-origin:0 0;perspective:2200px;will-change:transform}
@@ -187,7 +192,6 @@ dialog.closing::backdrop{opacity:0}
 
 @media(max-width:760px){
   .sin{grid-template-columns:minmax(0,1fr);gap:28px}
-  .beam,.pool{left:50%}
   .pedestal{width:min(74vw,320px)}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}
   .field input{width:min(160px,34vw)}
@@ -222,7 +226,6 @@ dialog.closing::backdrop{opacity:0}
 </header>
 
 <section class="stage" id="stage" aria-live="polite">
-  <div class="beam"></div><div class="pool"></div>
   <div class="sin" id="sin"></div>
 </section>
 
@@ -359,8 +362,8 @@ function renderStage(fresh){
   if(!a){staged=null;sin.innerHTML=`<div class="empty"><h2 style="font-size:2.4rem;letter-spacing:-.03em;margin:0">The room is quiet.</h2><p>Log the first album you played from the first track to the last.</p><button class="btn pri" type="button" data-add>Log an album</button></div>`;return}
   const l=a.listens[0],n=a.listens.length;
   sin.innerHTML=`<div class="pedestal">
-      <button class="scover" id="scover" type="button" aria-label="Turn over ${esc(a.title)}">${under(a)}${art(a,true)}</button>
-      <div class="plinth"></div>
+      <div class="lit"><i class="haze"></i><i class="wash" id="wash"></i><i class="floor"></i><i class="contact"></i>
+        <button class="scover" id="scover" type="button" aria-label="Turn over ${esc(a.title)}">${under(a)}${art(a,true)}</button></div>
       <p class="turn"><svg><use href="#i-turn"/></svg>Click the sleeve to turn it over</p>
     </div>
     <div class="liner" id="liner">
@@ -371,7 +374,9 @@ function renderStage(fresh){
       ${l.notes?`<p class="quote">${esc(l.notes)}</p>`:''}
       <div class="acts"><button class="btn pri" type="button" data-turn>Turn it over</button><button class="btn" type="button" data-again>Log another listen</button></div>
     </div>`;
-  if(fresh&&staged!==a.id)anim($('#liner'),[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{response:.55});
+  if(fresh&&staged!==a.id){anim($('#liner'),[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{response:.55});
+    // the light comes up as the record is set down
+    anim($('#wash'),[{opacity:0},{opacity:1}],{response:1.1,delay:180});anim($('.floor'),[{opacity:0},{opacity:1}],{response:1.1,delay:260})}
   staged=a.id;applyTint(a);
 }
 function markTiles(){document.querySelectorAll('.tile').forEach(t=>t.classList.toggle('on',+t.dataset.spot===spot))}
@@ -404,7 +409,7 @@ function renderList(){
 }
 function visibleTileFor(id){return [...document.querySelectorAll(`.tile[data-spot="${id}"] .cv`)].find(el=>{const r=el.getBoundingClientRect();return r.width&&r.bottom>0&&r.top<innerHeight})}
 
-/* ---------- spotlight: the cover travels from the shelf to the plinth ---------- */
+/* ---------- spotlight: the cover travels from the shelf to the stage ---------- */
 function spotlight(id){
   if(id===spot){window.scrollTo({top:0,behavior:reduced.matches?'auto':'smooth'});return}
   const a=byId(id);if(!a)return;
