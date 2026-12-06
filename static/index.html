@@ -484,6 +484,7 @@ dialog.closing::backdrop{opacity:0}
       <select class="sort" id="group" aria-label="Group library by">
         <option value="month">Month heard</option>
         <option value="artist">Artist A–Z</option>
+        <option value="album">Album A–Z</option>
         <option value="genre">Genre</option>
         <option value="decade">Decade</option>
         <option value="rating">Rating</option>
@@ -683,12 +684,14 @@ function groupsOf(v){
   }
   const keyed=v.map(a=>{let k,label;
     if(group==='artist'){const c=sortName(a.artist)[0]||'#';k=/[a-z]/.test(c)?c.toUpperCase():'#';label=k}
+    else if(group==='album'){const c=sortName(a.title)[0]||'#';k=/[a-z]/.test(c)?c.toUpperCase():'#';label=k}
     else if(group==='genre'){label=a.genre||'No genre';k=a.genre?'1'+a.genre.toLowerCase():'2'}
     else if(group==='decade'){const y=+a.year;label=y?`${Math.floor(y/10)*10}s`:'Year unknown';k=y?String(Math.floor(y/10)*10):'9999'}
     else if(group==='rating'){label=a.rating?'★'.repeat(a.rating):'Unrated';k=String(9-a.rating)}
     else{const n=a.listens.length;label=n>=3?'Heard 3+ times':n===2?'Heard twice':'Heard once';k=String(9-Math.min(n,3))}
     return {a,k,label}});
   if(group==='artist')keyed.sort((x,y)=>(x.k==='#')-(y.k==='#')||byArtist(x.a,y.a));
+  else if(group==='album')keyed.sort((x,y)=>(x.k==='#')-(y.k==='#')||sortName(x.a.title).localeCompare(sortName(y.a.title))||byArtist(x.a,y.a));
   else if(group==='decade')keyed.sort((x,y)=>x.k.localeCompare(y.k)||(x.a.year||'').localeCompare(y.a.year||'')||byArtist(x.a,y.a));
   else if(group==='plays')keyed.sort((x,y)=>x.k.localeCompare(y.k)||y.a.listens.length-x.a.listens.length||lastHeard(y.a).localeCompare(lastHeard(x.a)));
   else keyed.sort((x,y)=>x.k.localeCompare(y.k)||byArtist(x.a,y.a));
