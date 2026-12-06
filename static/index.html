@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#120e15">
 <title>Front to Back</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20width%3D%2224%22%20height%3D%2224%22%20rx%3D%225.5%22%20fill%3D%22%2317121b%22/%3E%3Cg%20transform%3D%22translate%281.6%201.6%29%20scale%28.867%29%22%3E%3Cpath%20d%3D%22M8.50%202.42L9.97%202.07L11.47%201.93L12.96%202.03L14.41%202.34L15.79%202.85L17.07%203.57L18.22%204.45L19.23%205.50L20.06%206.67L20.70%207.95L21.15%209.30L21.39%2010.69L21.42%2012.09L21.24%2013.48L20.87%2014.81L20.30%2016.06L19.56%2017.21L18.66%2018.23L17.63%2019.10L16.48%2019.80L15.26%2020.33L13.98%2020.66L12.67%2020.79L11.36%2020.74L10.09%2020.49L8.88%2020.06L7.75%2019.45L6.73%2018.70L5.84%2017.80L5.10%2016.79L4.52%2015.69L4.11%2014.53L3.89%2013.32L3.84%2012.11L3.97%2010.91L4.28%209.75L4.75%208.65L5.38%207.65L6.14%206.76L7.02%206.00L7.99%205.38L9.04%204.91L10.14%204.61L11.26%204.48L12.37%204.51L13.47%204.71L14.51%205.06L15.48%205.56L16.36%206.19L17.13%206.94L17.77%207.79L18.28%208.72L18.63%209.71L18.84%2010.72L18.90%2011.75L18.80%2012.77L18.55%2013.75L18.16%2014.68L17.65%2015.53L17.02%2016.29L16.29%2016.94L15.48%2017.47L14.61%2017.87L13.70%2018.13L12.76%2018.25L11.83%2018.24L10.92%2018.09L10.05%2017.80L9.24%2017.40L8.51%2016.88L7.87%2016.27L7.33%2015.57L6.90%2014.81L6.60%2014.01L6.42%2013.17L6.37%2012.33L6.44%2011.50L6.64%2010.70L6.94%209.94L7.36%209.25L7.86%208.63L8.45%208.10L9.10%207.66L9.80%207.33L10.53%207.12L11.27%207.01L12.02%207.02L12.75%207.14L13.44%207.36L14.09%207.68L14.67%208.08L15.18%208.57L15.61%209.11L15.94%209.71L16.18%2010.34L16.32%2010.99L16.37%2011.64L16.31%2012.29L16.16%2012.91L15.92%2013.50L15.61%2014.03L15.22%2014.50L14.77%2014.91L14.28%2015.24L13.75%2015.49L13.19%2015.65L12.63%2015.73L12.07%2015.72L11.53%2015.63L11.01%2015.46%22%20fill%3D%22none%22%20stroke%3D%22%23f5f5f7%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%221.4%22%20fill%3D%22%23f5f5f7%22/%3E%3Ccircle%20cx%3D%228.50%22%20cy%3D%222.42%22%20r%3D%222.1%22%20fill%3D%22%23ff5a36%22/%3E%3C/g%3E%3C/svg%3E">
+<!--meta-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap" rel="stylesheet">
@@ -47,7 +48,7 @@ img{display:block;max-width:100%}
 
 /* bar: clear glass over the stage; it only frosts once content scrolls beneath it */
 .bar{position:sticky;top:0;z-index:20;height:56px;margin-bottom:-56px;display:flex;align-items:center;gap:10px;padding:0 max(4vw,16px);padding-top:env(safe-area-inset-top);box-sizing:content-box;background:transparent;transition:background-color .35s ease,box-shadow .35s ease,-webkit-backdrop-filter .35s,backdrop-filter .35s}
-.bar.scrolled{background:hsl(var(--hue) calc(var(--sat) * .6) 10%/.55);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);box-shadow:0 .5px 0 var(--hair)}
+.bar.scrolled{background:hsl(var(--hue) calc(var(--sat) * .6) 9%/.84);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);box-shadow:0 .5px 0 var(--hair)}
 .brand{display:flex;align-items:center;gap:9px;margin:0 auto 0 0;font-size:1rem;font-weight:680;letter-spacing:-.028em;white-space:nowrap;color:var(--ink)}
 .brand i{font-style:normal;font-weight:400;color:var(--dim);letter-spacing:-.01em}
 .mark{width:24px;height:24px;flex:none;overflow:visible}
@@ -142,7 +143,7 @@ select.sort option{background:#222}
 .seg button[aria-pressed=true]{background:rgb(255 255 255/.14);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.3)}
 .seg button:not([aria-pressed=true]):hover{color:var(--ink)}
 /* jump bar */
-.jump{position:sticky;top:calc(56px + env(safe-area-inset-top));z-index:15;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:14px calc(-1 * max(4vw,16px)) 0;padding:8px max(4vw,16px);background:hsl(var(--hue) calc(var(--sat) * .6) 8%/.72);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 max(4vw,16px),#000 calc(100% - max(4vw,16px)),transparent);mask-image:linear-gradient(90deg,transparent,#000 max(4vw,16px),#000 calc(100% - max(4vw,16px)),transparent)}
+.jump{position:sticky;top:calc(56px + env(safe-area-inset-top));z-index:15;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:14px calc(-1 * max(4vw,16px)) 0;padding:8px max(4vw,16px);background:hsl(var(--hue) calc(var(--sat) * .6) 8%/.9);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 max(4vw,16px),#000 calc(100% - max(4vw,16px)),transparent);mask-image:linear-gradient(90deg,transparent,#000 max(4vw,16px),#000 calc(100% - max(4vw,16px)),transparent)}
 .jump::-webkit-scrollbar{display:none}
 .jump button{flex:none;min-width:30px;height:28px;padding:0 10px;border:0;border-radius:999px;background:none;color:var(--dim);font-size:.8125rem;font-weight:550;cursor:pointer;white-space:nowrap;transition:background-color .2s,color .2s}
 .jump button:hover{color:var(--ink)}
@@ -166,28 +167,28 @@ select.sort option{background:#222}
 .ghead{font-size:1.1875rem;font-weight:650;letter-spacing:-.02em;margin:36px 0 10px;display:flex;gap:10px;align-items:baseline}
 .ghead span{color:var(--dim);font-weight:400;font-size:.9375rem;letter-spacing:-.01em}
 /* shelf: one long unit; record-store dividers between groups; each wrapped row sits on a ledge */
-.shelf{--h:196px;--gap:24px;margin-top:22px;display:flex;flex-wrap:wrap;align-items:flex-end;row-gap:var(--gap);padding:18px 16px var(--gap);border-radius:6px;
+.shelf{--h:232px;--gap:24px;margin-top:22px;display:flex;flex-wrap:wrap;align-items:flex-end;row-gap:var(--gap);padding:18px 16px var(--gap);border-radius:6px;
   background:repeating-linear-gradient(180deg,transparent 0 var(--h),rgb(255 255 255/.14) var(--h) calc(var(--h) + 1px),hsl(var(--hue) 12% 19%) calc(var(--h) + 1px) calc(var(--h) + 8px),hsl(var(--hue) 14% 10%) calc(var(--h) + 8px) calc(var(--h) + var(--gap))) 0 18px,
   linear-gradient(180deg,rgb(0 0 0/.35),transparent 40px),hsl(var(--hue) 16% 6%);
   box-shadow:inset 10px 0 18px -10px rgb(0 0 0/.8),inset -10px 0 18px -10px rgb(0 0 0/.8),0 0 0 1px rgb(255 255 255/.04)}
-.spine{--c:#555;--fg:#fff;position:relative;flex:none;width:var(--w,30px);height:var(--h);padding:12px 0;border:0;border-radius:1.5px;cursor:pointer;color:var(--fg);
+.spine{--c:#555;--fg:#fff;position:relative;flex:none;width:var(--w,40px);height:var(--h);padding:12px 4px 30px;text-align:start;border:0;border-radius:1.5px;cursor:pointer;color:var(--fg);
   background:linear-gradient(90deg,rgb(255 255 255/.22) 0 1px,rgb(255 255 255/.07) 3px,transparent 38%,rgb(0 0 0/.1) 70%,rgb(0 0 0/.32)),var(--c);
-  box-shadow:2px 0 4px -1px rgb(0 0 0/.55);writing-mode:vertical-rl;display:flex;align-items:center;gap:10px;font-size:.75rem;line-height:1;overflow:hidden;
+  box-shadow:2px 0 4px -1px rgb(0 0 0/.55);writing-mode:vertical-rl;display:block;font-size:.75rem;line-height:1.3;overflow:hidden;
   transition:transform .28s cubic-bezier(.3,.7,.35,1.2),box-shadow .28s}
 .spine.dk{--fg:#141414}
-.spine span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
-.spine .sa{font-weight:500;opacity:.78}
+.spine .st,.spine .sa{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .spine .st{font-weight:680;letter-spacing:-.01em}
-.spine .sy{margin-block-start:auto;font-size:.625rem;opacity:.6;font-variant-numeric:tabular-nums;flex:none}
+.spine .sa{font-weight:500;font-size:.6875rem;opacity:.75}
+.spine .sy{position:absolute;left:0;right:0;bottom:9px;writing-mode:horizontal-tb;text-align:center;font-size:.5625rem;font-weight:600;opacity:.6;font-variant-numeric:tabular-nums;letter-spacing:.02em}
 @media(hover:hover){.spine:hover{transform:translateY(-12px);box-shadow:2px 6px 10px -2px rgb(0 0 0/.7)}}
 .spine:active{transform:translateY(-6px)}
 .spine:focus-visible{transform:translateY(-12px)}
 .spine.on{background:none;box-shadow:inset 0 0 0 1px rgb(255 255 255/.1);color:transparent}
 .spine.on::after{content:"";position:absolute;left:50%;bottom:12px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--mark)}
-.divider{flex:none;width:28px;height:var(--h);margin:0 6px;border-radius:3px 3px 1px 1px;background:linear-gradient(90deg,#efe9dd,#d9d1c2);color:#2a2520;writing-mode:vertical-rl;display:flex;align-items:center;padding:10px 0;font-size:.8125rem;font-weight:700;letter-spacing:.02em;box-shadow:2px 0 4px -1px rgb(0 0 0/.5);overflow:hidden;white-space:nowrap}
+.divider{flex:none;width:32px;height:var(--h);margin:0 6px;border-radius:3px 3px 1px 1px;background:linear-gradient(90deg,#efe9dd,#d9d1c2);color:#2a2520;writing-mode:vertical-rl;display:flex;align-items:center;padding:10px 0;font-size:.8125rem;font-weight:700;letter-spacing:.02em;box-shadow:2px 0 4px -1px rgb(0 0 0/.5);overflow:hidden;white-space:nowrap}
 .divider:first-child{margin-left:0}
 .divider small{font-weight:500;opacity:.55;margin-block-start:auto;font-size:.6875rem}
-@media(max-width:760px){.lrh,.lr{grid-template-columns:44px minmax(0,1fr) 7em}.lrh span:nth-child(n+3):not(:last-child),.lr .g,.lr .y,.lr .n{display:none}.shelf{--h:168px;padding-inline:10px}.spine{font-size:.6875rem}}
+@media(max-width:760px){.lrh,.lr{grid-template-columns:44px minmax(0,1fr) 7em}.lrh span:nth-child(n+3):not(:last-child),.lr .g,.lr .y,.lr .n{display:none}.shelf{--h:212px;padding-inline:10px}}
 
 /* library */
 .lib{max-width:1180px;margin:0 auto;padding:12px max(4vw,16px) 80px}
@@ -267,6 +268,7 @@ dialog.closing::backdrop{opacity:0}
 .sbody{padding:8px 22px 22px;overflow:auto;display:grid;gap:14px}
 .search{width:100%;height:46px;border:0;border-radius:12px;background:rgb(255 255 255/.08);box-shadow:inset 0 0 0 .5px rgb(255 255 255/.08);padding:0 40px 0 40px;font-size:17px;outline-offset:0}
 .sfield svg{left:14px;width:17px;height:17px}
+.search:focus-visible{outline:0;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 70%,transparent)}
 .hint{color:var(--dim);font-size:.8125rem;margin:12px 2px 4px;min-height:1.2em}
 .hint:empty{min-height:0;margin:6px 0 0}
 .spin{position:absolute;right:13px;top:50%;width:16px;height:16px;margin-top:-8px;border:2px solid rgb(255 255 255/.18);border-top-color:var(--ink);border-radius:50%;animation:spin .7s linear infinite}
@@ -305,6 +307,28 @@ dialog.closing::backdrop{opacity:0}
 .toast.off{transform:translate(-50%,140%);opacity:0;pointer-events:none}
 .toast .btn{min-height:34px}
 
+/* visitors see the collection, not the controls */
+.ro #addBtn,.ro [data-again],.ro [data-cover],.ro [data-nplog]{display:none!important}
+.ro .stars{pointer-events:none}
+.ro .stars button:not(.on){display:none}
+.ro .lrow{cursor:default}.ro .lrow:hover{background:none}
+/* sharing panel */
+.share .sbody{gap:6px}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--hair)}
+.opt b{font-weight:590;font-size:.9375rem}
+.opt small{grid-column:1;color:var(--dim);font-size:.8125rem;line-height:1.4}
+.opt .sw{grid-row:1/3;grid-column:2}
+.sw{appearance:none;-webkit-appearance:none;position:relative;width:51px;height:31px;margin:0;border-radius:999px;background:rgb(255 255 255/.16);cursor:pointer;transition:background-color .25s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgb(0 0 0/.3);transition:transform .3s cubic-bezier(.3,.7,.4,1.2)}
+.sw:checked{background:#34c759}
+.sw:checked::after{transform:translateX(20px)}
+.sw:active::after{width:31px}.sw:checked:active::after{transform:translateX(16px)}
+.linkrow{display:flex;gap:8px;align-items:center;margin-top:14px}
+.linkrow code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:10px 12px;border-radius:10px;background:var(--fill);font:500 .875rem var(--font);color:var(--dim)}
+.share label.w{display:grid;gap:5px;font-size:.8125rem;color:var(--dim);font-weight:500;margin-top:12px}
+.share input[type=text]{height:44px;border:0;border-radius:10px;background:var(--fill);padding:0 12px;font-size:16px}
+.off-note{color:var(--dim);font-size:.8125rem;margin:10px 0 0}
+
 @media(max-width:760px){
   .sin{grid-template-columns:minmax(0,1fr);gap:28px}
   .pedestal{width:min(74vw,320px)}
@@ -313,7 +337,28 @@ dialog.closing::backdrop{opacity:0}
   .form{grid-template-columns:minmax(0,1fr)}
   .lrow{grid-template-columns:minmax(0,1fr) auto}.lrow span{grid-column:1/-1;grid-row:2}
 }
-@media(max-width:560px){.np{padding-right:3px}.np .t{display:none}.np .eq{margin-right:8px}.ltools{width:100%}.ltools .field{flex:1}.field input,.field input:focus{width:100%}}
+@media(max-width:560px){
+  .np{padding-right:3px}.np .t{display:none}.np .eq{margin-right:8px}
+  .ltools{width:100%;flex-wrap:wrap}.ltools .field{flex:1 1 100%}.field input,.field input:focus{width:100%}
+  .ltools select.sort{flex:1}
+  .lhead{margin-top:4px}.lhead h3{font-size:1.5rem}
+  .stage{padding-bottom:36px}
+  .stage h2{font-size:2rem}
+  .liner{text-align:left}
+  .acts .btn{flex:1}
+  .turn{margin-top:26px}
+  .grp{scroll-margin-top:calc(104px + env(safe-area-inset-top))}
+  dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:22px 22px 0 0;max-height:92svh;padding-bottom:env(safe-area-inset-bottom);background:rgb(30 28 34/.97)}
+  .shead{padding-top:18px}
+  .shead::before{content:"";position:absolute;left:50%;top:7px;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:rgb(255 255 255/.25)}
+  .pop{right:12px!important;left:12px;width:auto}
+  .bscroll{padding:18px}
+  .bhead{grid-template-columns:64px minmax(0,1fr);gap:12px}
+  .back h3{font-size:1.25rem}
+  .tracks{columns:1}
+  .lrh{padding-top:12px}
+}
+@media(hover:none){.scover:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.15s!important}.tile:hover .cv,.scover:hover{transform:none}}
 @media(prefers-reduced-transparency:reduce){.bar.scrolled,dialog,.toast,.pop{background:#1c1a20;-webkit-backdrop-filter:none;backdrop-filter:none}.scrim{background:rgb(6 5 8/.92);backdrop-filter:none}}
 </style>
@@ -339,7 +384,7 @@ dialog.closing::backdrop{opacity:0}
 </section>
 
 <main class="lib">
-  <div class="lhead"><div><h3>Library</h3><span class="count" id="count"></span></div>
+  <div class="lhead"><div><h3 id="libTitle">Library</h3><span class="count" id="count"></span></div>
     <div class="ltools">
       <label class="field"><svg><use href="#i-search"/></svg><input id="q" type="search" placeholder="Search library" aria-label="Search your library" autocomplete="off"></label>
       <select class="sort" id="group" aria-label="Group library by">
@@ -359,7 +404,7 @@ dialog.closing::backdrop{opacity:0}
   </div>
   <nav class="jump" id="jump" aria-label="Jump to" hidden></nav>
   <div id="list"></div>
-  <div class="signout"><span id="spLink"></span><form method="post" action="/logout"><button class="btn plain" type="submit">Sign out</button></form></div>
+  <div class="signout" id="foot"><span class="owner-only" hidden><button class="btn plain" type="button" id="shareBtn">Sharing</button></span><span id="spLink"></span><form class="owner-only" method="post" action="/logout" hidden><button class="btn plain" type="submit">Sign out</button></form><a class="btn plain visitor-only" href="/login" hidden>Sign in</a></div>
 </main>
 
 <div class="ovl" id="ovl" hidden role="dialog" aria-modal="true" aria-label="Album sleeve">
@@ -398,6 +443,17 @@ dialog.closing::backdrop{opacity:0}
       <button class="btn pri" type="submit" id="saveBtn">Save</button>
     </div>
   </form>
+</dialog>
+<dialog id="share" class="share" aria-labelledby="shtitle">
+  <div class="shead"><h3 id="shtitle">Sharing</h3><button class="btn icon" type="button" data-shclose aria-label="Close" style="width:30px;height:30px;min-height:0;background:rgb(255 255 255/.08)"><svg style="width:13px;height:13px"><use href="#i-x"/></svg></button></div>
+  <div class="sbody">
+    <div class="opt"><b>Anyone with the link can browse</b><small>Visitors can look through your library and turn sleeves over, but can’t change anything.</small><input class="sw" type="checkbox" id="sh-public"></div>
+    <div class="opt"><b>Show my notes</b><small>The notes you write about each listen.</small><input class="sw" type="checkbox" id="sh-notes"></div>
+    <div class="opt"><b>Show what I’m playing</b><small>Visitors see the Now Playing pill when Spotify is on.</small><input class="sw" type="checkbox" id="sh-now"></div>
+    <label class="w">Your name, shown to visitors<input type="text" id="sh-name" maxlength="60" placeholder="Optional" autocomplete="off"></label>
+    <div class="linkrow" id="shLink"><code id="shUrl"></code><button class="btn pri" type="button" id="shCopy">Copy link</button></div>
+    <p class="off-note" id="shOff" hidden>Sharing is off. Only you can open the library.</p>
+  </div>
 </dialog>
 <input type="file" id="coverFile" accept="image/*" hidden>
 <div class="toast off" id="toast" role="status"><span id="tmsg"></span><button class="btn plain" id="undo" type="button">Undo</button></div>
@@ -487,12 +543,12 @@ function applyTint(a){
 let staged=null;
 function renderStage(fresh){
   const a=byId(spot),sin=$('#sin');
-  if(!a){staged=null;sin.innerHTML=`<div class="empty"><h2 style="font-size:2.4rem;letter-spacing:-.03em;margin:0">The room is quiet.</h2><p>Log the first album you played from the first track to the last.</p><button class="btn pri" type="button" data-add>Log an album</button></div>`;return}
+  if(!a){staged=null;sin.innerHTML=`<div class="empty"><h2 style="font-size:2.4rem;letter-spacing:-.03em;margin:0">The room is quiet.</h2>${me.owner?'<p>Log the first album you played from the first track to the last.</p><button class="btn pri" type="button" data-add>Log an album</button>':'<p>Nothing on the shelf yet.</p>'}</div>`;return}
   const l=a.listens[0],n=a.listens.length;
   sin.innerHTML=`<div class="pedestal">
       <div class="lit"><i class="haze"></i><i class="wash" id="wash"></i><i class="floor"></i><i class="contact"></i>
         <button class="scover" id="scover" type="button" aria-label="Turn over ${esc(a.title)}">${under(a)}${art(a,true)}</button></div>
-      <p class="turn"><svg><use href="#i-turn"/></svg>Click the sleeve to turn it over</p>
+      <p class="turn"><svg><use href="#i-turn"/></svg>${matchMedia('(hover: none)').matches?'Tap':'Click'} the sleeve to turn it over</p>
     </div>
     <div class="liner" id="liner">
       <p class="heard">Heard through ${esc(fmt(l.date,true))}${n>1?` · ${n} times`:''}</p>
@@ -552,7 +608,7 @@ function spineColor(a){
 }
 function spine(a){
   const {bg,dark}=spineColor(a),discs=new Set(a.tracks.map(t=>t.disc)).size;
-  return `<button class="spine${dark?' dk':''}${a.id===spot?' on':''}" type="button" data-spot="${a.id}" style="--c:${bg};--w:${discs>1?46:30}px" title="${esc(a.title)} · ${esc(a.artist)}" aria-label="${esc(a.title)} by ${esc(a.artist)}"><span class="sa">${esc(a.artist)}</span><span class="st">${esc(a.title)}</span>${a.year?`<span class="sy">${esc(a.year)}</span>`:''}</button>`;
+  return `<button class="spine${dark?' dk':''}${a.id===spot?' on':''}" type="button" data-spot="${a.id}" style="--c:${bg};--w:${discs>1?56:40}px" title="${esc(a.title)} · ${esc(a.artist)}" aria-label="${esc(a.title)} by ${esc(a.artist)}"><span class="st">${esc(a.title)}</span><span class="sa">${esc(a.artist)}</span>${a.year?`<span class="sy">${esc(a.year)}</span>`:''}</button>`;
 }
 function listRow(a){
   const n=a.listens.length;
@@ -629,10 +685,10 @@ function backHTML(a){
       <h3>${esc(a.title)}</h3><p class="bartist">${esc(a.artist)}</p>
       <p class="bmeta">${[a.genre,a.year,a.tracks.length?`${a.tracks.length} songs, ${mins(a.runtime_ms)} min`:''].filter(Boolean).map(esc).join(' · ')}</p>
     </div></div>
-    <div class="brow"><div class="stars" id="brate" role="group" aria-label="Rating">${stars(a.rating)}</div>
+    <div class="brow"><div class="stars" id="brate" role="group" aria-label="Rating"${!me.owner&&!a.rating?' hidden':''}>${stars(a.rating)}</div>
       <div style="display:flex;gap:6px"><button class="btn pri" type="button" data-again>Log a listen</button></div></div>
     <section class="bsec"><h4>Tracklist</h4>${a.tracks.length?`<ol class="tracks">${rows}</ol>${a.year||SRC[a.source]?`<p class="tfoot">${[a.year?'Released '+esc(a.year):'',SRC[a.source]?'Details from '+SRC[a.source]:''].filter(Boolean).join(' · ')}</p>`:''}`:'<p class="tfoot" style="margin:0">No tracklist for this album.</p>'}</section>
-    <section class="bsec"><h4>Your listens</h4>${a.listens.map(l=>`<button class="lrow" type="button" data-listen="${l.id}"><b>${esc(fmt(l.date))}</b>${l.notes?`<span>${esc(l.notes)}</span>`:'<span class="no">No notes</span>'}<i>Edit</i></button>`).join('')}</section>
+    <section class="bsec"><h4>${me.owner?'Your listens':'Listens'}</h4>${a.listens.map(l=>me.owner?`<button class="lrow" type="button" data-listen="${l.id}"><b>${esc(fmt(l.date))}</b>${l.notes?`<span>${esc(l.notes)}</span>`:'<span class="no">No notes</span>'}<i>Edit</i></button>`:`<div class="lrow"><b>${esc(fmt(l.date))}</b>${l.notes?`<span>${esc(l.notes)}</span>`:''}</div>`).join('')}</section>
     <div class="bacts"><button class="btn" type="button" data-cover>${a.cover?'Replace cover':'Add cover'}</button></div>
   </div>`;
 }
@@ -734,7 +790,7 @@ function openSheet(m,o={}){
   if(m==='new'&&!pick){$('#find').value='';resultsQ='';renderSuggest();showStep(false)}
   else{showStep(true);chosenCard()}
   sheet.classList.remove('closing');sheet.showModal();
-  anim(sheet,[{opacity:0,transform:'translateY(14px) scale(.97)'},{opacity:1,transform:'none'}],{response:.38});
+  sheetIn(sheet);
   setTimeout(()=>(m==='new'?$('#find'):$('#f-notes')).focus(),30);
 }
 function closeSheet(){
@@ -820,7 +876,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!$('#pop').hidden){e.preventDefault();closePop();return}
   if(e.key==='Escape'&&turned!=null){e.preventDefault();closeSleeve();return}
   if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||turned!=null)return;
-  if(e.key==='n'){e.preventDefault();openSheet('new')}
+  if(e.key==='n'&&me.owner){e.preventDefault();openSheet('new')}
   else if(e.key==='/'){e.preventDefault();$('#q').focus()}
   else if(e.key===' '&&spot!=null&&scrollY<200&&document.activeElement===document.body){e.preventDefault();openSleeve(spot)}
   else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
@@ -845,7 +901,7 @@ function renderSuggest(){
 }
 function paintNP(){
   const it=np.item,el=$('#np');
-  $('#spLink').innerHTML=np.state?.available?(np.state.connected?'<button class="btn plain" type="button" id="spOff">Disconnect Spotify</button>':'<a class="btn plain" href="/spotify/connect">Connect Spotify</a>'):'';
+  $('#spLink').innerHTML=me.owner&&np.state?.available?(np.state.connected?'<button class="btn plain" type="button" id="spOff">Disconnect Spotify</button>':'<a class="btn plain" href="/spotify/connect">Connect Spotify</a>'):'';
   if(!it){if(!el.hidden){const a=anim(el,[{opacity:1},{opacity:0,transform:'scale(.9)'}],{response:.3});a.finished.then(()=>{if(!np.item){el.hidden=true;a.cancel()}}).catch(()=>{})}closePop();return}
   const key=it.name+it.artist,changed=el.dataset.key!==key,wasHidden=el.hidden;
   el.dataset.key=key;el.hidden=false;el.classList.toggle('playing',it.playing);
@@ -870,7 +926,7 @@ function paintPop(){
   const lib=libMatch(it),n=lib?.listens.length||0;
   $('#pop').innerHTML=`<div class="row"><div class="cv"><img class="art in" src="${esc(safe(it.thumb))}" alt=""></div><div>
       <b>${esc(it.name)}</b><span class="sub">${esc(it.artist)}</span><span class="sub">${esc(it.album)}${it.year?' · '+esc(it.year):''}</span>
-      ${lib?`<span class="inlib">In your library · heard ${n===1?'once':n+' times'}</span>`:''}</div></div>
+      ${lib?`<span class="inlib">${me.owner?'In your library':'In the library'} · heard ${n===1?'once':n+' times'}</span>`:''}</div></div>
     <div class="prog"><i id="pbar"></i></div><div class="times"><span id="pcur"></span><span>${mmss(it.duration_ms)}</span></div>
     <div class="acts">${lib?`<button class="btn pri" type="button" data-nplog>Log another listen</button><button class="btn" type="button" data-npspot="${lib.id}">Spotlight</button>`:`<button class="btn pri" type="button" data-nplog>Log this album</button>`}
       ${/^https:\/\/open\.spotify\.com\//.test(it.url)?`<a class="btn plain" href="${esc(it.url)}" target="_blank" rel="noopener">Open in Spotify</a>`:''}</div>`;
@@ -902,8 +958,48 @@ addEventListener('resize',closePop);
 /* ---------- bar frosts once content scrolls under it ---------- */
 const bar=$('#bar');const onScroll=()=>bar.classList.toggle('scrolled',scrollY>6);addEventListener('scroll',onScroll,{passive:true});onScroll();
 
-pollNP();
-load().then(()=>{const m=location.hash.match(/^#album-(\d+)$/);if(m&&byId(+m[1])){spot=+m[1];renderStage(false);markTiles();turnOver(spot,false)}});
+
+/* ---------- who's looking: the owner edits, everyone else browses ---------- */
+let me={owner:false,public:false,notes:false,now:false,name:'',url:location.origin};
+function applyMe(){
+  document.body.classList.toggle('ro',!me.owner);
+  document.querySelectorAll('.owner-only').forEach(e=>e.hidden=!me.owner);
+  document.querySelectorAll('.visitor-only').forEach(e=>e.hidden=me.owner);
+  $('#libTitle').textContent=me.name&&!me.owner?`${me.name}’s library`:'Library';
+  if(me.name&&!me.owner)document.title=`${me.name}’s records · Front to Back`;
+}
+function sheetIn(d){
+  const phone=matchMedia('(max-width: 560px)').matches;
+  anim(d,phone?[{transform:'translateY(100%)'},{transform:'none'}]:[{opacity:0,transform:'translateY(14px) scale(.97)'},{opacity:1,transform:'none'}],{response:phone?.42:.38});
+}
+const share=$('#share');
+function paintShare(){
+  $('#sh-public').checked=me.public;$('#sh-notes').checked=me.notes;$('#sh-now').checked=me.now;$('#sh-name').value=me.name;
+  $('#shUrl').textContent=me.url.replace(/^https?:\/\//,'');$('#shLink').hidden=!me.public;$('#shOff').hidden=me.public;
+  ['#sh-notes','#sh-now'].forEach(s=>$(s).closest('.opt').style.opacity=me.public?1:.45);
+}
+async function saveShare(body){
+  try{const j=await api('/api/settings',{method:'POST',body:JSON.stringify(body)});me={...me,...j,owner:true};paintShare()}
+  catch(e){toast(e.message);paintShare()}
+}
+$('#shareBtn').addEventListener('click',()=>{paintShare();share.showModal();sheetIn(share)});
+share.addEventListener('click',e=>{if(e.target===share||e.target.closest('[data-shclose]'))share.close()});
+$('#sh-public').addEventListener('change',e=>saveShare({public:e.target.checked}));
+$('#sh-notes').addEventListener('change',e=>saveShare({notes:e.target.checked}));
+$('#sh-now').addEventListener('change',e=>saveShare({now:e.target.checked}));
+let nameT=null;$('#sh-name').addEventListener('input',e=>{clearTimeout(nameT);nameT=setTimeout(()=>saveShare({name:e.target.value}),600)});
+$('#shCopy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(me.url+'/');$('#shCopy').textContent='Copied';setTimeout(()=>$('#shCopy').textContent='Copy link',1600)}
+  catch(e){const r=document.createRange();r.selectNodeContents($('#shUrl'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);toast('Link selected. Copy it from there.')}
+});
+
+(async()=>{
+  try{me=await (await fetch('/api/me')).json()}catch(e){}
+  applyMe();
+  if(me.owner||me.now)pollNP();
+  await load();
+  const m=location.hash.match(/^#album-(\d+)$/);if(m&&byId(+m[1])){spot=+m[1];renderStage(false);markTiles();turnOver(spot,false)}
+})();
 }
 </script>
 </body>

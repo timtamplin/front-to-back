@@ -17,6 +17,7 @@ from pathlib import Path
 
 import requests
 from PIL import Image
+from markupsafe import escape
 from flask import (Flask, abort, g, jsonify, redirect, request, send_from_directory,
                    session)
 
@@ -58,6 +59,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS albums_src ON albums(source, source_id) WHERE 
 CREATE TABLE IF NOT EXISTS listens(
   id INTEGER PRIMARY KEY, album_id INTEGER NOT NULL REFERENCES albums(id),
   date TEXT NOT NULL, notes TEXT DEFAULT '', created REAL, deleted REAL);
+CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT);
 """
 
 
@@ -94,8 +96,62 @@ def login_required(f):
     return w
 
 
+# ---------- sharing: a read-only public view of the library ----------
+PUBLIC_URL = os.environ.get("FTB_PUBLIC_URL", "https://music.brkovic.duckdns.org").rstrip("/")
+SETTING_DEFAULTS = {"public": "1", "notes": "1", "now": "0", "name": ""}
+
+
+def settings():
+    out = dict(SETTING_DEFAULTS)
+    out.update({k: v for k, v in db().execute("SELECT k, v FROM settings") if k in SETTING_DEFAULTS})
+    return out
+
+
+def is_owner():
+    return bool(session.get("ok"))
+
+
+def can_view():
+    return is_owner() or settings()["public"] == "1"
+
+
+def view_required(f):
+    """Readable by the owner, and by anyone while the library is shared."""
+    @wraps(f)
+    def w(*a, **k):
+        if not can_view():
+            if request.path.startswith("/api/"):
+                return jsonify(error="login required"), 401
+            return redirect("/login")
+        return f(*a, **k)
+    return w
+
+
+@app.get("/api/me")
+def api_me():
+    st = settings()
+    return jsonify(owner=is_owner(), public=st["public"] == "1", notes=st["notes"] == "1" or is_owner(),
+                   now=st["now"] == "1", name=st["name"], url=PUBLIC_URL)
+
+
+@app.post("/api/settings")
+@login_required
+def api_settings():
+    b = request.get_json(force=True) or {}
+    d = db()
+    for k in ("public", "notes", "now"):
+        if k in b:
+            d.execute("INSERT OR REPLACE INTO settings(k, v) VALUES(?, ?)", (k, "1" if b[k] else "0"))
+    if "name" in b:
+        d.execute("INSERT OR REPLACE INTO settings(k, v) VALUES(?, ?)", ("name", str(b["name"] or "").strip()[:60]))
+    d.commit()
+    return api_me()
+
+
 @app.get("/login")
 def login_page():
+    if is_owner():
+        return redirect("/")
     return send_from_directory(BASE / "static", "login.html")
 
 
@@ -250,8 +306,8 @@ def spotify_disconnect():
 
 @app.get("/api/now-playing")
 def now_playing():
-    if not session.get("ok"):
-        return jsonify(error="login required"), 401
+    if not is_owner() and not (can_view() and settings()["now"] == "1"):
+        return jsonify(available=False)
     if not (SPOTIFY_ID and SPOTIFY_SECRET):
         return jsonify(available=False)
     if not _sp_refresh_token():
@@ -537,12 +593,16 @@ def album_json(row, listens):
 
 
 @app.get("/api/albums")
-@login_required
+@view_required
 def api_albums():
     d = db()
     ls = {}
     for l in d.execute("SELECT * FROM listens WHERE deleted IS NULL ORDER BY date DESC, created DESC"):
         ls.setdefault(l["album_id"], []).append({"id": l["id"], "date": l["date"], "notes": l["notes"] or ""})
+    if not is_owner() and settings()["notes"] != "1":
+        for lst in ls.values():
+            for l in lst:
+                l["notes"] = ""
     rows = d.execute("SELECT * FROM albums").fetchall()
     return jsonify(albums=[album_json(r, ls[r["id"]]) for r in rows if r["id"] in ls])
 
@@ -650,16 +710,33 @@ def api_upload_cover(aid):
 
 
 @app.get("/covers/<path:name>")
-@login_required
+@view_required
 def cover(name):
     resp = send_from_directory(COVERS, name, max_age=60 * 60 * 24 * 365)
     return resp
 
 
 @app.get("/")
-@login_required
+@view_required
 def index():
-    return send_from_directory(BASE / "static", "index.html", max_age=0)
+    html = (BASE / "static" / "index.html").read_text()
+    st = settings()
+    title = f"{st['name']}'s records" if st["name"] else "Front to Back"
+    meta = [f'<meta property="og:title" content="{escape(title)}">', '<meta property="og:type" content="website">',
+            f'<meta property="og:url" content="{PUBLIC_URL}/">', '<meta name="twitter:card" content="summary_large_image">']
+    if st["public"] == "1":
+        d = db()
+        n = d.execute("SELECT count(DISTINCT album_id) FROM listens WHERE deleted IS NULL").fetchone()[0]
+        last = d.execute("""SELECT a.title, a.artist, a.cover FROM listens l JOIN albums a ON a.id=l.album_id
+                             WHERE l.deleted IS NULL ORDER BY l.date DESC, l.created DESC LIMIT 1""").fetchone()
+        desc = f"{n} albums heard from the first track to the last." + (f" Last on the stage: {last['title']} by {last['artist']}." if last else "")
+        meta.append(f'<meta property="og:description" content="{escape(desc)}">')
+        meta.append(f'<meta name="description" content="{escape(desc)}">')
+        if last and last["cover"]:
+            meta.append(f'<meta property="og:image" content="{PUBLIC_URL}/covers/{escape(last["cover"])}">')
+    resp = app.response_class(html.replace("<!--meta-->", "\n".join(meta), 1), mimetype="text/html")
+    resp.headers["Cache-Control"] = "no-cache"
+    return resp
 
 
 if __name__ == "__main__":
