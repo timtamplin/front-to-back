@@ -348,18 +348,12 @@ select.sort option{background:#222}
 .plat{display:block;position:relative;width:var(--d);height:var(--d);transition:transform .35s cubic-bezier(.3,.7,.4,1)}
 @media(hover:hover){.rec:hover .plat{transform:translateY(-3px)}.rec:hover .disc{animation-duration:6s}}
 .rec:active .plat{transform:scale(.96)}
-.disc{position:absolute;inset:0;border-radius:50%;overflow:hidden;
-  background:repeating-radial-gradient(circle,#121113 0 1.1px,#1b1a1d 1.1px 2.3px);
-  box-shadow:0 0 0 .5px rgb(255 255 255/.07),0 14px 26px -10px rgb(0 0 0/.85),0 3px 6px rgb(0 0 0/.35);
-  animation:spin 16s linear infinite}
-.disc .lab{display:block;position:absolute;left:27%;top:27%;width:46%;height:46%;border-radius:50%;overflow:hidden;background:#2a2830;box-shadow:0 0 0 1.5px #0c0b0d}
-.disc .lab img,.disc .lab .gen{width:100%;height:100%;object-fit:cover}
-.disc .lab::after{content:"";position:absolute;left:50%;top:50%;width:9%;height:9%;margin:-4.5% 0 0 -4.5%;border-radius:50%;background:#0c0b0d;box-shadow:0 0 0 .5px rgb(255 255 255/.15)}
-.played{display:block;position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,transparent calc(var(--r) * 100%),rgb(255 236 214/.14) calc(var(--r) * 100% + .5px),rgb(255 236 214/.07) 99%,transparent 100%)}
-.sheen{display:block;position:absolute;inset:0;border-radius:50%;pointer-events:none;background:conic-gradient(from 20deg,transparent 0 8%,rgb(255 255 255/.09) 13%,transparent 19% 50%,rgb(255 255 255/.06) 63%,transparent 69%);-webkit-mask:radial-gradient(closest-side,transparent 47%,#000 48%);mask:radial-gradient(closest-side,transparent 47%,#000 48%)}
+.disc{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;box-shadow:0 12px 24px -10px rgb(0 0 0/.85),0 2px 5px rgb(0 0 0/.4);animation:spin 16s linear infinite}
+.sheen{display:block;position:absolute;inset:0;border-radius:50%;pointer-events:none;background:conic-gradient(from 25deg,transparent 0 6%,rgb(255 255 255/.075) 12%,transparent 18% 50%,rgb(255 255 255/.05) 62%,transparent 68%);-webkit-mask:radial-gradient(closest-side,transparent 43%,#000 44.5%,#000 98%,transparent 99%);mask:radial-gradient(closest-side,transparent 43%,#000 44.5%,#000 98%,transparent 99%)}
 .arm{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.arm line{stroke:rgb(245 245 247/.32);stroke-width:1.3;stroke-linecap:round}
-.arm .pv{fill:#2c2a30;stroke:rgb(245 245 247/.25);stroke-width:1}
+.arm line{stroke:rgb(245 245 247/.38);stroke-width:1.7;stroke-linecap:round}
+.arm .pb{fill:#1d1c20;stroke:rgb(245 245 247/.12);stroke-width:.8;filter:drop-shadow(0 2px 3px rgb(0 0 0/.6))}
+.arm .pv{fill:#3a383f;stroke:rgb(245 245 247/.3);stroke-width:.8}
 .arm .nd{fill:#ff5a36;filter:drop-shadow(0 0 3px rgb(255 90 54/.8))}
 .arm *{transition:all .45s cubic-bezier(.3,.7,.4,1)}
 .rec b,.rec small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1525,14 +1519,41 @@ addEventListener('scroll',()=>{if(!$('#dpop').hidden)closeDpop()},{passive:true}
 let goingAlbums=[],gOpen=null;
 const gTotal=a=>a.tracks.length||0;
 const gLeft=a=>{const n=a.going.stopped_at||0,t=gTotal(a);return n&&t?`${n} of ${t}`:n?`Track ${n}`:'Just started'};
-function armSVG(a){   // the needle travels the groove from the outer edge (start) to the label (end)
-  const n=a.going.stopped_at||0,t=gTotal(a),p=t?Math.min(1,n/t):n?.5:0,r=.95-p*(.95-.53);
-  const ang=-38*Math.PI/180,x=50+r*50*Math.cos(ang),y=50+r*50*Math.sin(ang);
-  return {r,svg:`<svg class="arm" viewBox="0 0 100 100" aria-hidden="true"><line x1="112" y1="-8" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/><circle class="pv" cx="112" cy="-8" r="4.5"/><circle class="nd" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4"/></svg>`};
+const R_OUT=47,R_IN=24;   // groove area of the record, in a 100-unit viewBox
+function bands(a){   // where each track starts and ends on the record, by its length
+  const t=a.tracks,ms=t.map(x=>x.ms||0),tot=ms.reduce((x,y)=>x+y,0);
+  const w=tot?ms.map(m=>m/tot):t.map(()=>1/t.length);let acc=0;
+  return w.map(f=>{const o=R_OUT-acc*(R_OUT-R_IN);acc+=f;return [o,R_OUT-acc*(R_OUT-R_IN)]});
+}
+function needleR(a){
+  const n=a.going.stopped_at||0,b=bands(a);
+  if(!n)return R_OUT+.6;
+  if(b[n-1])return (b[n-1][0]+b[n-1][1])/2;
+  return (R_OUT+R_IN)/2;
+}
+function armSVG(a){
+  const r=needleR(a),ang=-38*Math.PI/180,x=50+r*Math.cos(ang),y=50+r*Math.sin(ang);
+  return {svg:`<svg class="arm" viewBox="0 0 100 100" aria-hidden="true"><circle class="pb" cx="112" cy="-8" r="7"/><line x1="112" y1="-8" x2="${x.toFixed(2)}" y2="${y.toFixed(2)}"/><circle class="pv" cx="112" cy="-8" r="3"/><circle class="nd" cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="3.6"/></svg>`};
+}
+function discSVG(a){
+  const id='v'+a.id,u=safe(a.thumb||a.cover),h=hash(a.title+a.artist)%360,b=bands(a);
+  let g='';for(let r=R_IN+.6;r<R_OUT;r+=1.15)g+=`<circle r="${r.toFixed(2)}"/>`;
+  const gaps=b.slice(0,-1).map(([,e])=>`<circle r="${e.toFixed(2)}"/>`).join('');
+  return `<svg class="disc" viewBox="-50 -50 100 100" aria-hidden="true">
+    <defs><radialGradient id="${id}g"><stop offset=".45" stop-color="#1c1b1f"/><stop offset="1" stop-color="#0d0c0f"/></radialGradient><clipPath id="${id}c"><circle r="21"/></clipPath></defs>
+    <circle r="50" fill="url(#${id}g)"/>
+    <g fill="none" stroke="rgb(255 255 255/.045)" stroke-width=".32">${g}</g>
+    <g fill="none" stroke="#050406" stroke-width=".9">${gaps}</g>
+    <g fill="none" stroke="rgb(255 255 255/.09)" stroke-width=".25" transform="scale(1.012)">${gaps}</g>
+    <circle r="49.5" fill="none" stroke="rgb(255 255 255/.12)" stroke-width=".6"/>
+    <circle r="${R_IN-.4}" fill="#09080a"/>
+    ${u?`<image href="${esc(u)}" x="-21" y="-21" width="42" height="42" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id}c)"/>`:`<circle r="21" fill="hsl(${h} 40% 42%)"/>`}
+    <circle r="21" fill="none" stroke="rgb(0 0 0/.45)" stroke-width=".6"/>
+    <circle r="1.7" fill="#0b0a0c" stroke="rgb(255 255 255/.2)" stroke-width=".3"/>
+  </svg>`;
 }
 function recHTML(a){
-  const {r,svg}=armSVG(a);
-  return `<button class="rec" type="button" data-going="${a.id}" aria-label="${esc(a.title)} by ${esc(a.artist)}, ${esc(gLeft(a))}"><span class="plat" style="--r:${r.toFixed(3)}"><span class="disc"><span class="lab">${art(a,false,a.thumb||a.cover)}</span></span><span class="played"></span><span class="sheen"></span>${svg}</span><b>${esc(a.title)}</b><small>${esc(a.artist)}</small></button>`;
+  return `<button class="rec" type="button" data-going="${a.id}" aria-label="${esc(a.title)} by ${esc(a.artist)}, ${esc(gLeft(a))}"><span class="plat">${discSVG(a)}<span class="sheen"></span>${armSVG(a).svg}</span><b>${esc(a.title)}</b><small>${esc(a.artist)}</small></button>`;
 }
 function renderGoing(){
   const v=goingAlbums;$('#deck').hidden=!v.length;
@@ -1541,8 +1562,7 @@ function renderGoing(){
 }
 function moveNeedle(a){
   const el=document.querySelector(`[data-going="${a.id}"]`);if(!el)return;
-  const {r}=armSVG(a),pl=el.querySelector('.plat'),tmp=document.createElement('div');tmp.innerHTML=armSVG(a).svg;
-  pl.style.setProperty('--r',r.toFixed(3));
+  const pl=el.querySelector('.plat'),tmp=document.createElement('div');tmp.innerHTML=armSVG(a).svg;
   const [l,,nd]=tmp.querySelector('svg').children,old=pl.querySelector('.arm');
   old.querySelector('line').setAttribute('x2',l.getAttribute('x2'));old.querySelector('line').setAttribute('y2',l.getAttribute('y2'));
   old.querySelector('.nd').setAttribute('cx',nd.getAttribute('cx'));old.querySelector('.nd').setAttribute('cy',nd.getAttribute('cy'));
