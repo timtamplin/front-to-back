@@ -16,7 +16,7 @@ cover into `data/covers/`, then serves both itself.
   through it, with an optional `stopped_at` track) or `listening` (in progress; `stopped_at` is the track
   you're up to, `date` is when you started). Only albums with a finished listen are in the library;
   bailed-only albums show in the "Didn't make it through" record and are avoided by Dig. In-progress
-  listens sit "On the turntable" beside the stage, as records whose needle shows how far in you are (one per album); "Finished it" / "Not for me" turn the
+  listens (one per album) sit in the library itself: in the covers view the record is half out of its sleeve, on the shelf the case is pulled up out of the row, and in the list a red dot shows the track. Tapping one opens a panel with a record whose needle shows how far in you are; "Finished it" / "Not for me" turn the
   same listen into `finished` or `bailed`, dated the day you resolve it. The rating
   belongs to the album and is a tier: 1 Good, 2 Loved, 3 Essential (converted from five stars once, on
   2026-12-06; pre-conversion copy at `data/ftb-before-tiers.db`). Deleting a listen is a soft delete, so Undo works.
