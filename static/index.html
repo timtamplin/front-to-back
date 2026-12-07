@@ -336,6 +336,34 @@ select.sort option{background:#222}
 .outc button{flex:1;height:38px;border:0;border-radius:9px;background:none;color:var(--dim);font-size:.875rem;font-weight:600;cursor:pointer;transition:background-color .2s,color .2s}
 .outc button.on{background:rgb(255 255 255/.14);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.3)}
 .outc button[data-o=bailed].on{background:rgb(255 105 97/.18);color:#ff9a94}
+.outc button[data-o=listening].on{background:rgb(120 200 255/.16);color:#9fd8ff}
+.gotag{display:block;font-size:.75rem;font-weight:600;color:#9fd8ff;margin-bottom:2px}
+.going{max-width:1180px;margin:0 auto;padding:6px max(4vw,16px) 30px}
+.ghead{display:flex;align-items:center;gap:10px}
+.ghead h3{font-size:.8125rem;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:0}
+.ghead .live{width:7px;height:7px;border-radius:50%;background:#64d2ff;box-shadow:0 0 0 0 rgb(100 210 255/.5);animation:livepulse 2.4s ease-out infinite}
+@keyframes livepulse{0%{box-shadow:0 0 0 0 rgb(100 210 255/.45)}70%,100%{box-shadow:0 0 0 7px rgb(100 210 255/0)}}
+.grow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,300px);gap:12px;overflow-x:auto;scrollbar-width:none;padding:12px 2px 4px;scroll-snap-type:x proximity}
+.grow::-webkit-scrollbar{display:none}
+.gcard{scroll-snap-align:start;display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;width:100%;padding:10px;border:0;border-radius:14px;background:rgb(255 255 255/.045);box-shadow:inset 0 0 0 .5px var(--hair);text-align:left;cursor:pointer;color:inherit;transition:background-color .2s,transform .25s cubic-bezier(.3,.7,.4,1)}
+@media(hover:hover){.gcard:hover{background:rgb(255 255 255/.075)}}
+.gcard:active{transform:scale(.98)}
+.gcard .cv{width:56px;height:56px;border-radius:5px;overflow:hidden;background:var(--fill);box-shadow:0 6px 14px -6px rgb(0 0 0/.7)}
+.gcard .cv img{width:100%;height:100%;object-fit:cover}
+.gcard b,.gcard .ga{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gcard b{font-size:.875rem;font-weight:600}
+.gcard .ga{font-size:.8125rem;color:var(--dim)}
+.gprog{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:.6875rem;color:var(--dim);font-variant-numeric:tabular-nums}
+.gprog .pbar{flex:1;height:3px;border-radius:2px;background:rgb(255 255 255/.1);overflow:hidden}
+.gprog .pbar i{display:block;height:100%;width:var(--p);border-radius:2px;background:#64d2ff;transition:width .45s cubic-bezier(.3,.7,.4,1)}
+#gpop{transform-origin:top left}
+#gpop .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.gstep{display:flex;align-items:center;gap:10px;margin-top:14px;padding:8px;border-radius:12px;background:var(--fill)}
+.gstep .btn{width:32px;height:32px;min-height:0;padding:0;border-radius:50%;font-size:1.1rem;flex:none}
+.gstep div{flex:1;min-width:0;text-align:center;font-size:.8125rem}
+.gstep div b{font-size:.875rem}
+.gstep div span{display:block;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.75rem;margin-top:1px}
+@media(max-width:560px){.grow{grid-auto-columns:78vw}.going{padding-bottom:22px}}
 .dnftag{display:block;font-size:.75rem;font-weight:600;color:#ff9a94;margin-bottom:2px}
 /* didn't make it through: a faded row at the foot of the library */
 .dnf{margin-top:56px;padding-top:26px;border-top:1px solid var(--hair)}
@@ -499,6 +527,12 @@ dialog.closing::backdrop{opacity:0}
   <div class="sin" id="sin"></div>
 </section>
 
+<section class="going" id="going" hidden aria-labelledby="goTitle">
+  <div class="ghead"><span class="live" aria-hidden="true"></span><h3 id="goTitle">Listening</h3></div>
+  <div class="grow" id="grow"></div>
+</section>
+<div class="pop" id="gpop" hidden role="dialog" aria-label="Listening"></div>
+
 <section class="crate owner-only" id="crate" hidden aria-label="Suggestions">
   <div class="chead"><div><h3>Dig</h3><p>Four routes out of your usual listening</p></div>
     <div class="ctl"><button class="btn arrow" type="button" data-crow="-1" aria-label="Previous"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M15 4l-8 8 8 8"/></svg></button><button class="btn arrow" type="button" data-crow="1" aria-label="Next"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M9 4l8 8-8 8"/></svg></button>
@@ -560,13 +594,13 @@ dialog.closing::backdrop{opacity:0}
       <div id="stepLog" hidden>
         <div class="chosen" id="chosen"></div>
         <div class="form" style="margin-top:16px">
-          <div class="outc w" id="outc" role="group" aria-label="How far did you get"><button type="button" data-o="finished" class="on">Front to back</button><button type="button" data-o="bailed">Didn’t finish</button></div>
+          <div class="outc w" id="outc" role="group" aria-label="How far did you get"><button type="button" data-o="finished" class="on">Front to back</button><button type="button" data-o="listening">Still listening</button><button type="button" data-o="bailed">Didn’t finish</button></div>
           <label class="w" id="mTitleL" hidden>Album<input id="m-title" autocomplete="off"></label>
           <label id="mArtistL" hidden>Artist<input id="m-artist" autocomplete="off"></label>
           <label id="mYearL" hidden>Released<input id="m-year" inputmode="numeric" maxlength="4" placeholder="1977"></label>
-          <label>Listened on<input id="f-date" type="date" required></label>
+          <label><span id="dateT">Listened on</span><input id="f-date" type="date" required></label>
           <div class="lbl" id="rateL">Rating<div class="stars" id="frate" role="group" aria-label="Rating"></div></div>
-          <label id="stopL" hidden>Stopped around track<input id="f-stop" inputmode="numeric" maxlength="3" placeholder="Not sure" autocomplete="off"></label>
+          <label id="stopL" hidden><span id="stopT">Stopped around track</span><input id="f-stop" inputmode="numeric" maxlength="3" placeholder="Not sure" autocomplete="off"></label>
           <label class="w">Notes<textarea id="f-notes" placeholder="Where you were, what stuck with you"></textarea></label>
         </div>
       </div>
@@ -584,6 +618,7 @@ dialog.closing::backdrop{opacity:0}
     <div class="opt"><b>Anyone with the link can browse</b><small>Visitors can look through your library and turn sleeves over, but can’t change anything.</small><input class="sw" type="checkbox" id="sh-public"></div>
     <div class="opt"><b>Show my notes</b><small>The notes you write about each listen.</small><input class="sw" type="checkbox" id="sh-notes"></div>
     <div class="opt"><b>Show albums I didn’t finish</b><small>The record of albums you tried and couldn’t get through.</small><input class="sw" type="checkbox" id="sh-bailed"></div>
+    <div class="opt"><b>Show what I’m listening through</b><small>Albums you’ve started and haven’t finished yet.</small><input class="sw" type="checkbox" id="sh-listening"></div>
     <div class="opt"><b>Show what I’m playing</b><small>Visitors see the Now Playing pill when Spotify is on.</small><input class="sw" type="checkbox" id="sh-now"></div>
     <label class="w">Your name, shown to visitors<input type="text" id="sh-name" maxlength="60" placeholder="Optional" autocomplete="off"></label>
     <div class="linkrow" id="shLink"><code id="shUrl"></code><button class="btn pri" type="button" id="shCopy">Copy link</button></div>
@@ -834,7 +869,7 @@ function backHTML(a){
       <div style="display:flex;gap:6px"><button class="btn pri" type="button" data-again>Log a listen</button></div></div>`}
     <section class="bsec"><h4>Tracklist</h4>${a.tracks.length?`<ol class="tracks">${rows}</ol>${a.year||SRC[a.source]?`<p class="tfoot">${[a.year?'Released '+esc(a.year):'',SRC[a.source]?'Details from '+SRC[a.source]:''].filter(Boolean).join(' · ')}</p>`:''}`:`<p class="tfoot" style="margin:0">${a.preview&&a.loading?'Fetching the tracklist…':'No tracklist for this album.'}</p>`}</section>
     ${a.preview?`<section class="bsec"><h4>Why this one</h4><p style="margin:0;font-size:.9375rem;color:rgb(245 245 247/.85)">${esc(a.reason)}</p><div class="bacts"><a class="btn" href="${esc(spotifySearch(a))}" target="_blank" rel="noopener">Listen on Spotify</a><button class="btn plain" type="button" data-dignot style="color:var(--dim)">Not for me</button></div></section>`:''}
-    ${a.preview?'':`<section class="bsec"><h4>${me.owner?'Your listens':'Listens'}</h4>${attempts(a).map(l=>{const tag=l.outcome==='bailed'?`<em class="dnftag">Didn’t finish${l.stopped_at?` · stopped around track ${esc(l.stopped_at)}`:''}</em>`:'';
+    ${a.preview?'':`<section class="bsec"><h4>${me.owner?'Your listens':'Listens'}</h4>${attempts(a).map(l=>{const tag=l.outcome==='bailed'?`<em class="dnftag">Didn’t finish${l.stopped_at?` · stopped around track ${esc(l.stopped_at)}`:''}</em>`:l.outcome==='listening'?`<em class="gotag">Listening now${l.stopped_at?` · up to track ${esc(l.stopped_at)}`:''}</em>`:'';
       return me.owner?`<button class="lrow" type="button" data-listen="${l.id}"><b>${esc(fmt(l.date))}</b><span>${tag}${l.notes?esc(l.notes):tag?'':'<span class="no">No notes</span>'}</span><i>Edit</i></button>`:`<div class="lrow"><b>${esc(fmt(l.date))}</b><span>${tag}${esc(l.notes)}</span></div>`}).join('')}</section>
     <div class="bacts"><button class="btn" type="button" data-cover>${a.cover?'Replace cover':'Add cover'}</button></div>`}
   </div>`;
@@ -896,13 +931,13 @@ addEventListener('hashchange',onHash);
 addEventListener('resize',()=>{if(turned==null)return;const {S,x,y}=sleeveRect(),lift=$('#lift');sleeveAnims.forEach(an=>an.cancel());sleeveAnims=[];Object.assign(lift.style,{width:S+'px',height:S+'px',transform:`translate(${x}px,${y}px)`})});
 
 /* ---------- load + render ---------- */
-function render(){renderDnf();
+function render(){renderDnf();renderGoing();
   if(!byId(spot)){spot=lastListen()?.a.id??null}
   renderStage(false);renderList();
   if(turned!=null){const a=byId(turned);if(a){$('#back').innerHTML=backHTML(a)}else closeSleeve()}
 }
 async function load(){
-  try{const j=await api('/api/albums');albums=j.albums;bailedAlbums=j.bailed||[];render()}
+  try{const j=await api('/api/albums');albums=j.albums;bailedAlbums=j.bailed||[];goingAlbums=j.listening||[];render()}
   catch(e){if(e.message!=='login')$('#list').innerHTML='<p class="none">Couldn’t load your library. Refresh to try again.</p>'}
 }
 function toast(msg,fn){
@@ -921,10 +956,12 @@ function showStep(log){
 }
 function paintRate(){$('#frate').innerHTML=stars(fRating)}
 function paintOutcome(){
-  const b=fOutcome==='bailed';
+  const b=fOutcome==='bailed',g=fOutcome==='listening';
   document.querySelectorAll('#outc [data-o]').forEach(x=>x.classList.toggle('on',x.dataset.o===fOutcome));
-  $('#rateL').hidden=b;$('#stopL').hidden=!b;
-  $('#f-notes').placeholder=b?'What put you off?':'Where you were, what stuck with you';
+  $('#rateL').hidden=b||g;$('#stopL').hidden=!(b||g);
+  $('#stopT').textContent=g?'Up to track':'Stopped around track';$('#f-stop').placeholder=g?'Just started':'Not sure';
+  $('#dateT').textContent=g?'Started on':b?'Tried on':'Listened on';
+  $('#f-notes').placeholder=b?'What put you off?':g?'First impressions, so far':'Where you were, what stuck with you';
 }
 $('#outc').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;fOutcome=b.dataset.o;paintOutcome()});
 function chosenCard(){
@@ -938,10 +975,11 @@ function chosenCard(){
 }
 function openSheet(m,o={}){
   mode=m;pick=o.pick||null;editListen=o.listen||null;fRating=o.rating||0;paintRate();
-  fOutcome=editListen?.outcome||o.outcome||'finished';$('#f-stop').value=editListen?.stopped_at||'';paintOutcome();
-  $('#ferr').textContent='';$('#f-date').value=editListen?.date||today();$('#f-notes').value=editListen?.notes||'';
+  fOutcome=o.outcome||editListen?.outcome||'finished';$('#f-stop').value=editListen?.stopped_at||'';paintOutcome();
+  $('#ferr').textContent='';$('#f-date').value=o.date||editListen?.date||today();$('#f-notes').value=editListen?.notes||'';
   $('#delBtn').hidden=m!=='edit';$('#saveBtn').textContent=m==='edit'?'Save':'Log it';
-  $('#stitle').textContent=m==='edit'?'Edit listen':m==='again'?'Another listen':'Log an album';
+  $('#stitle').textContent=o.title||(m==='edit'?'Edit listen':m==='again'?'Another listen':'Log an album');
+  if(o.title)$('#saveBtn').textContent='Log it';
   if(m==='new'&&!pick){$('#find').value='';resultsQ='';renderSuggest();showStep(false)}
   else{showStep(true);chosenCard()}
   sheet.classList.remove('closing');sheet.showModal();
@@ -984,8 +1022,9 @@ $('#delBtn').addEventListener('click',async()=>{
 });
 $('#form').addEventListener('submit',async e=>{
   e.preventDefault();
-  const bailed=fOutcome==='bailed',base={date:$('#f-date').value,notes:$('#f-notes').value.trim(),outcome:fOutcome,stopped_at:bailed?$('#f-stop').value.trim():null},btn=$('#saveBtn'),m=mode;
-  if(!bailed)base.rating=fRating;
+  const bailed=fOutcome==='bailed',going=fOutcome==='listening',was=editListen?.outcome,
+    base={date:$('#f-date').value,notes:$('#f-notes').value.trim(),outcome:fOutcome,stopped_at:bailed||going?$('#f-stop').value.trim():null},btn=$('#saveBtn'),m=mode;
+  if(!bailed&&!going)base.rating=fRating;
   btn.disabled=true;$('#ferr').textContent='';if(m==='new')btn.textContent='Fetching details…';
   try{
     let id;
@@ -998,6 +1037,13 @@ $('#form').addEventListener('submit',async e=>{
       id=(await api('/api/listens',{method:'POST',body:JSON.stringify(body)})).album_id;
     }
     closeSheet();await load();
+    if(m==='edit'){
+      if(was==='listening'&&fOutcome==='finished'){const aid=pick.album_id;window.scrollTo({top:0,behavior:reduced.matches?'auto':'smooth'});spotlight(aid);toast('Front to back. Added to your library')}
+      else if(was==='listening'&&bailed)toast('Noted under Didn’t make it through');
+      return}
+    if(going){   // in progress: it waits in Listening, off the stage
+      if(pick?.source==='deezer'&&preview){const k=preview.key;api('/api/dig/dismiss',{method:'POST',body:JSON.stringify({key:k})}).catch(()=>{});dropFromCrate(k);if(turned!=null){closeSleeve();setTimeout(leaveStage,700)}else leaveStage()}
+      toast('Added to Listening');return}
     if(bailed&&m!=='edit'){   // a try that didn't take: it goes to the record, not the stage
       if(pick?.source==='deezer'&&preview){const k=preview.key;api('/api/dig/dismiss',{method:'POST',body:JSON.stringify({key:k})}).catch(()=>{});dropFromCrate(k);if(turned!=null){closeSleeve();setTimeout(leaveStage,700)}else leaveStage()}
       toast('Noted under Didn’t make it through');return}
@@ -1438,7 +1484,7 @@ function mapFilter(){   // search on the map: matching artists stay lit
 
 /* ---------- didn't make it through ---------- */
 let bailedAlbums=[];
-const attempts=a=>[...(a.listens||[]),...(a.tries||[])].sort((x,y)=>y.date.localeCompare(x.date)||y.id-x.id);
+const attempts=a=>[...(a.listens||[]),...(a.tries||[]),...(a.going?[a.going]:[])].sort((x,y)=>y.date.localeCompare(x.date)||y.id-x.id);
 function renderDnf(){
   const q=$('#q').value.trim().toLowerCase();
   const v=bailedAlbums.filter(a=>!q||[a.title,a.artist,a.genre,...a.tries.map(t=>t.notes)].join(' ').toLowerCase().includes(q))
@@ -1466,6 +1512,55 @@ document.addEventListener('click',e=>{
 });
 addEventListener('scroll',()=>{if(!$('#dpop').hidden)closeDpop()},{passive:true});
 
+/* ---------- listening: albums partway through, waiting under the stage ---------- */
+let goingAlbums=[],gOpen=null;
+const gTotal=a=>a.tracks.length||0;
+function progHTML(a){
+  const n=a.going.stopped_at||0,t=gTotal(a),p=t?Math.min(100,Math.round(n/t*100)):0;
+  const txt=n&&t?`${n} of ${t}`:n?`Track ${n}`:'Just started';
+  return `<div class="gprog"><span class="pbar"><i style="--p:${t?p:n?50:4}%"></i></span><span>${txt}</span></div>`;
+}
+function renderGoing(){
+  const v=goingAlbums;$('#going').hidden=!v.length;
+  $('#grow').innerHTML=v.map(a=>`<button class="gcard" type="button" data-going="${a.id}"><div class="cv">${art(a,false,a.thumb||a.cover)}</div><div><b>${esc(a.title)}</b><span class="ga">${esc(a.artist)}</span>${progHTML(a)}</div></button>`).join('');
+  if(gOpen!=null&&!$('#gpop').hidden){const a=goingAlbums.find(x=>x.id===gOpen);if(a)paintGpop(a);else closeGpop()}
+}
+function paintGpop(a){
+  const n=a.going.stopped_at||0,t=gTotal(a),tr=n&&a.tracks[n-1];
+  $('#gpop').innerHTML=`<div class="row"><div class="cv">${art(a,false,a.thumb||a.cover)}</div><div><b>${esc(a.title)}</b><span class="sub">${esc(a.artist)}${a.year?' · '+esc(a.year):''}</span><span class="sub">Started ${esc(fmt(a.going.date))}</span></div></div>
+    ${me.owner?`<div class="gstep"><button class="btn" type="button" data-gstep="-1" aria-label="Back a track"${n?'':' disabled'}>−</button><div><b>${n?`Up to track ${n}${t?` of ${t}`:''}`:'Just started'}</b><span>${tr?.name?esc(tr.name):'Where are you up to?'}</span></div><button class="btn" type="button" data-gstep="1" aria-label="Forward a track"${t&&n>=t?' disabled':''}>+</button></div>`
+      :`<p style="margin:14px 0 0;font-size:.8125rem;color:var(--dim)">${n?`Up to track ${n}${t?` of ${t}`:''}`:'Just started'}</p>`}
+    ${a.going.notes?`<p style="margin:12px 0 0;font-size:.8125rem;color:rgb(245 245 247/.85)">${esc(a.going.notes)}</p>`:''}
+    ${me.owner?`<div class="acts"><button class="btn pri" type="button" data-gdone="${a.id}">Finished it</button><button class="btn" type="button" data-gbail="${a.id}">Not for me</button><button class="btn plain" type="button" data-gedit="${a.id}">Edit</button></div>`:''}`;
+}
+function closeGpop(){const p=$('#gpop');gOpen=null;if(p.hidden)return;const a=anim(p,[{opacity:1},{opacity:0,transform:'scale(.97)'}],{response:.22});a.finished.then(()=>{if(gOpen==null)p.hidden=true;a.cancel()}).catch(()=>{})}
+let gStepT=null;
+document.addEventListener('click',e=>{
+  const t=e.target,c=t.closest('[data-going]'),pop=$('#gpop');
+  if(c){const a=goingAlbums.find(x=>x.id===+c.dataset.going);if(!a)return;
+    if(gOpen===a.id&&!pop.hidden){closeGpop();return}
+    pop.getAnimations().forEach(x=>x.cancel());
+    gOpen=a.id;paintGpop(a);
+    const r=c.getBoundingClientRect();pop.hidden=false;const pw=pop.offsetWidth,ph=pop.offsetHeight;
+    pop.style.right='auto';pop.style.left=Math.max(12,Math.min(innerWidth-pw-12,r.left))+'px';
+    pop.style.top=Math.max(64,Math.min(innerHeight-ph-12,r.bottom+10))+'px';
+    anim(pop,[{opacity:0,transform:'scale(.96)'},{opacity:1,transform:'none'}],{response:.3});return}
+  const st=t.closest('[data-gstep]');
+  if(st){const a=goingAlbums.find(x=>x.id===gOpen);if(!a)return;const tot=gTotal(a)||999;
+    const n=Math.max(0,Math.min(tot,(a.going.stopped_at||0)+ +st.dataset.gstep));a.going.stopped_at=n||null;
+    paintGpop(a);const card=document.querySelector(`[data-going="${a.id}"] .gprog`);if(card)card.outerHTML=progHTML(a);
+    clearTimeout(gStepT);gStepT=setTimeout(()=>api(`/api/listens/${a.going.id}`,{method:'PATCH',body:JSON.stringify({stopped_at:n||null})}).catch(err=>toast(err.message)),450);return}
+  const gd=t.closest('[data-gdone],[data-gbail],[data-gedit]');
+  if(gd){const id=+(gd.dataset.gdone||gd.dataset.gbail||gd.dataset.gedit),a=goingAlbums.find(x=>x.id===id);if(!a)return;closeGpop();
+    const base={pick:pickFor(a),listen:a.going,rating:a.rating};
+    if(gd.dataset.gdone)openSheet('edit',{...base,outcome:'finished',date:today(),title:'Front to back'});
+    else if(gd.dataset.gbail)openSheet('edit',{...base,outcome:'bailed',date:today(),title:'Not for me'});
+    else openSheet('edit',base);
+    return}
+  if(!pop.hidden&&!t.closest('#gpop'))closeGpop();
+});
+addEventListener('scroll',()=>{if(!$('#gpop').hidden)closeGpop()},{passive:true});
+
 /* ---------- bar frosts once content scrolls under it ---------- */
 const bar=$('#bar');const onScroll=()=>bar.classList.toggle('scrolled',scrollY>6);addEventListener('scroll',onScroll,{passive:true});onScroll();
 
@@ -1485,9 +1580,9 @@ function sheetIn(d){
 }
 const share=$('#share');
 function paintShare(){
-  $('#sh-public').checked=me.public;$('#sh-notes').checked=me.notes;$('#sh-now').checked=me.now;$('#sh-bailed').checked=me.bailed;$('#sh-name').value=me.name;
+  $('#sh-public').checked=me.public;$('#sh-notes').checked=me.notes;$('#sh-now').checked=me.now;$('#sh-bailed').checked=me.bailed;$('#sh-listening').checked=me.listening;$('#sh-name').value=me.name;
   $('#shUrl').textContent=me.url.replace(/^https?:\/\//,'');$('#shLink').hidden=!me.public;$('#shOff').hidden=me.public;
-  ['#sh-notes','#sh-now','#sh-bailed'].forEach(s=>$(s).closest('.opt').style.opacity=me.public?1:.45);
+  ['#sh-notes','#sh-now','#sh-bailed','#sh-listening'].forEach(s=>$(s).closest('.opt').style.opacity=me.public?1:.45);
 }
 async function saveShare(body){
   try{const j=await api('/api/settings',{method:'POST',body:JSON.stringify(body)});me={...me,...j,owner:true};paintShare()}
@@ -1499,6 +1594,7 @@ $('#sh-public').addEventListener('change',e=>saveShare({public:e.target.checked}
 $('#sh-notes').addEventListener('change',e=>saveShare({notes:e.target.checked}));
 $('#sh-now').addEventListener('change',e=>saveShare({now:e.target.checked}));
 $('#sh-bailed').addEventListener('change',e=>saveShare({bailed:e.target.checked}));
+$('#sh-listening').addEventListener('change',async e=>{await saveShare({listening:e.target.checked});load()});
 let nameT=null;$('#sh-name').addEventListener('input',e=>{clearTimeout(nameT);nameT=setTimeout(()=>saveShare({name:e.target.value}),600)});
 $('#shCopy').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText(me.url+'/');$('#shCopy').textContent='Copied';setTimeout(()=>$('#shCopy').textContent='Copy link',1600)}
