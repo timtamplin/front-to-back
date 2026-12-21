@@ -1,27 +1,23 @@
-# 0014. Give people their own copy: a Docker image, in stages
+# 0014. Open source now, no commercial phase
 
-**Status:** Proposed · **Date:** 2026-12-21
+**Status:** Accepted · **Date:** 2026-12-21
 
 ## Context
-The idea: anyone with a server can download Front to Back and have their own. Dropit has a four-stage plan (private development, a small private beta, a commercial identity, then a public release). This asks how much of it applies here.
+The idea: anyone with a server can have their own Front to Back. Dropit has a four-stage plan (private development, a private beta, a commercial identity, then a public release). This asks how much of it applies here.
 
 ## Decision
-Follow the same order, without the commercial stage:
-
-1. **Make it installable.** One container, one data folder, setup in the browser.
-2. **Small beta.** A few friends who run their own servers install it from the README alone.
-3. **Public release.** Source, image, licence, screenshots and my live library as the demo.
-
-See the [roadmap](../roadmap.md).
+Make the repository public now and keep improving it in the open. No commercial phase. A Docker image comes later.
 
 ## Why
-- Dropit's plan protects a product that may be sold. Front to Back is a gift and a portfolio piece, so there is no head start to protect and little reason to wait once it installs cleanly.
-- It leans on free music catalogues and cover art that isn't mine. Running that as a paid service is a different matter from people running their own copy.
-- It is smaller than Dropit and could go public first, which would test the release process at low risk.
+- It isn't something I'd charge for. Dropit's plan protects a head start; there isn't one to protect here.
+- It already works, every day, for its first user. It can improve in public as well as in private.
+- It leans on free music catalogues and cover art that isn't mine, which makes a paid service awkward.
 
 ## Considered and rejected
-- **Publishing today**: it is tied to my server and has no tests.
-- **A hosted version**: means accounts and other people's data (0008).
+- **Docker image and private beta first**, then public. Safer for first impressions, but it delays sharing something that already works. The README says plainly that it's early.
+- **A paid service**, like Letterboxd for albums. Not something I want to charge for.
 
 ## Consequences
-- Open questions: which licence, who the beta testers are, and whether it goes public before Dropit.
+- The README has to work for a stranger: what it is, pictures, and steps that run from a fresh clone.
+- Everything from here is public as it's pushed: no secrets, internal addresses or personal details.
+- **Parked:** a hosted version where people sign in to their own account, paid for by an optional "buy me a coffee". It would mean accounts and looking after other people's data (0008), so it waits until people ask.

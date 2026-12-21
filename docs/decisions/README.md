@@ -17,6 +17,7 @@ Why Front to Back is the way it is: one short record per decision. Each says wha
 | 0011 | [Keep a quiet record of what I didn't finish](0011-didnt-finish.md) | 2026-12-06 | Accepted |
 | 0012 | [Albums in progress live in the library](0012-in-progress-in-the-library.md) | 2026-12-07 | Accepted |
 | 0013 | [Rebuild the history rather than start from today](0013-reconstructed-history.md) | 2026-12-21 | Accepted |
-| 0014 | [Give people their own copy: a Docker image, in stages](0014-packaging-for-others.md) | 2026-12-21 | Proposed |
+| 0014 | [Open source now, no commercial phase](0014-packaging-for-others.md) | 2026-12-21 | Accepted |
+| 0015 | [AGPL-3.0 as the licence](0015-licence.md) | 2026-12-21 | Accepted |
 
 Records 0001 to 0012 were written on 2026-12-21 from the log of the original build sessions; the dates are when each decision was made (see 0013). New decisions get the next number. If one is replaced, the old record stays and its status changes to "Superseded by NNNN".

@@ -8,7 +8,7 @@ A log of albums heard from the first track to the last. Flask + SQLite, one hand
 - Write each settled decision to `docs/decisions/` as it's made, on the branch where the work happens, and add it to the index. Keep rejected designs too, with a screenshot in `docs/history/`.
 - **The running app serves this folder.** `static/` changes are live at once; Python changes need `systemctl --user restart front-to-back`. Switching branches changes the live site.
 - `data/` and `.env` are never committed. Test against a copy of `data/`, never the real one: earlier test runs changed real listens.
-- The repository is meant to go public: no secrets, internal addresses or personal details in code, docs or commit messages.
+- The repository is public: no secrets, internal addresses or personal details in code, docs or commit messages.
 
 ## Settled design rules
 

@@ -1,14 +1,14 @@
 # Roadmap
 
-The goal: someone with a server downloads Front to Back and has their own. The reasoning is in [decision 0014](decisions/0014-packaging-for-others.md), which is still a proposal.
+The goal: someone with a server downloads Front to Back and has their own. The repository is public and it runs from a clone today; the next step is making that easy. The reasoning is in [decision 0014](decisions/0014-packaging-for-others.md).
 
-## 1. Make it installable
+## Next: easy to install
 
-What ties it to one server today, found by reading the code:
+What still ties it to one server, found by reading the code:
 
 - [ ] A Dockerfile and `docker-compose.yml`, with `data/` as the only volume.
-- [ ] First-run setup: choose a password in the browser. Today the app won't start without `FTB_PASSWORD` and `FTB_SECRET` in a file.
-- [ ] No built-in address. The public URL and Spotify callback default to my domain; they should come from settings.
+- [ ] First-run setup: choose a password in the browser. Today the app needs `FTB_PASSWORD` and `FTB_SECRET` in a file, and an empty password lets anyone in.
+- [ ] No built-in address. The public URL and Spotify callback default to my domain; `.env.example` overrides them, but they shouldn't be there.
 - [ ] Sign-in that works on a home network. Cookies need HTTPS by default, so a plain `http://` install looks like a wrong password.
 - [ ] Limit password guesses. Today there is only a one-second delay.
 - [ ] A private default for new installs. Today the library is public until you turn it off.
@@ -16,22 +16,14 @@ What ties it to one server today, found by reading the code:
 - [ ] Export and import, so nobody's log is locked in.
 - [ ] Fonts served by the app instead of Google.
 - [ ] Basic tests: log, edit, finish, bail, and visitors can't write.
-- [ ] A README for someone who has never seen it, with screenshots.
+- [x] A README for someone who has never seen it, with screenshots.
 
-## 2. Small beta
+## Then: watch a few people use it
 
-A few friends with their own servers install it using only the README.
-
-- [ ] Did they get it running without asking me anything?
+- [ ] Did they get it running using only the README?
 - [ ] Are they still logging albums after a month?
 - [ ] What did they miss first?
 
-## 3. Public release
-
-- [ ] Choose a licence.
-- [ ] Final check for secrets and personal details across the whole history.
-- [ ] Publish the image and make the repository public.
-
 ## Parked
 
-Good ideas, not being worked on: a weekly crate, digging from the album on stage, a "from memory" marker for albums first heard long ago, accounts for friends, a desktop app.
+Good ideas, not being worked on: a hosted version with accounts and an optional "buy me a coffee", a weekly crate, digging from the album on stage, a "from memory" marker for albums first heard long ago, a desktop app.
