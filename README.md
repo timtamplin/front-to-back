@@ -34,7 +34,7 @@ cp .env.example .env        # then set your password and secret
 .venv/bin/gunicorn --workers 2 --timeout 60 --bind 127.0.0.1:5020 app:app
 ```
 
-Open http://localhost:5020/login and press `n` to log your first album. No API keys are needed; Spotify is optional.
+Open http://127.0.0.1:5020/login and press `n` to log your first album. No API keys are needed; Spotify is optional.
 
 Before putting it on the internet:
 
@@ -58,7 +58,8 @@ It was built with [Claude Code](https://claude.com/claude-code): I direct and de
   Results are re-ranked by word match.
 - **Spotify (optional):** add `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` to `.env` and restart. Spotify is then
   asked alongside MusicBrainz whenever iTunes has no full match. Duplicates across catalogues are merged,
-  keeping the first (better-art) copy. Uses the client-credentials flow, so it never sees your Spotify account.
+  keeping the first (better-art) copy. Searching never touches your
+  Spotify account; *now playing* does, after you press Connect Spotify once.
 - **Model:** `albums` (one row per record) and `listens` (one row per time you heard it, with date and
   notes). Each listen has an `outcome`: `finished` (front to back), `bailed` (tried, couldn't get
   through it, with an optional `stopped_at` track) or `listening` (in progress; `stopped_at` is the track
