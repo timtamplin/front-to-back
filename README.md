@@ -23,6 +23,8 @@ cover into `data/covers/`, then serves both itself.
 - **Auth:** a single password (`FTB_PASSWORD` in `.env`) and a signed session cookie that lasts 180 days.
   Cookies are `Secure` by default; set `FTB_SECURE_COOKIE=0` in `.env` to sign in over plain http on the LAN.
 
+Why it works this way, including the designs that didn't make it: [docs/decisions](docs/decisions/README.md). What's next: [docs/roadmap.md](docs/roadmap.md).
+
 ## Dig (suggestions)
 
 `dig.py` builds a crate of suggestions from Deezer's public API (no key), along four routes that lead
