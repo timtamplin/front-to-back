@@ -889,6 +889,28 @@ def api_map_artist(dz_id):
     return jsonify(c)
 
 
+# ---------- app icons and manifest: public, so a phone can add it to the home screen ----------
+@app.get("/icons/<path:name>")
+def icons(name):
+    return send_from_directory(BASE / "static" / "icons", name, max_age=60 * 60 * 24 * 7)
+
+
+@app.get("/apple-touch-icon.png")
+@app.get("/apple-touch-icon-precomposed.png")
+def apple_touch_icon():
+    return send_from_directory(BASE / "static" / "icons", "apple-touch-icon.png", max_age=60 * 60 * 24 * 7)
+
+
+@app.get("/favicon.ico")
+def favicon():
+    return send_from_directory(BASE / "static" / "icons", "favicon-32.png", mimetype="image/png", max_age=60 * 60 * 24 * 7)
+
+
+@app.get("/manifest.webmanifest")
+def manifest():
+    return send_from_directory(BASE / "static", "manifest.webmanifest", mimetype="application/manifest+json", max_age=3600)
+
+
 @app.get("/covers/<path:name>")
 @view_required
 def cover(name):
